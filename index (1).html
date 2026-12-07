@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lógica de Programação com Python</title>
+<meta name="claude:search" content="Aplicativo de sala de aula para a disciplina de Lógica de Programação com Python no VSCode, com 100 aulas em 20 semanas. O professor escolhe a aula numa grade colorida por unidade, vê explicação, exemplos em Python (com Portugol só nas primeiras aulas), exercícios com resposta, marca aulas dadas e anota observações. Inclui um editor que executa Python no navegador. Parece um caderno de plano de aulas com cara de editor de código.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Fira+Sans:wght@400;600;800&display=swap">
+<style>
+/* VOICE everyday, learning: clear, friendly, made for a projector in class
+   IDEA a lesson planner that behaves like a code editor: explorer on the left, open file on the right
+   PICTURE the 100-lesson grid (20 weeks x 5 lessons), coloured by unit, filled as lessons are given
+   COLOUR Python blue ground for the top band, Python yellow accent, editor charcoal for code
+   TYPE Fira Sans 800 for titles + Fira Sans text, Fira Code for code
+   LAYOUT top band: title + grid; below: lesson list | lesson panel; phone stacks title, grid, list, panel */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#14202b,#e8eef4);--muted:light-dark(#566574,#9fb0c0);--line:light-dark(#dbe3ea,#26323f);--panel:light-dark(#f3f6f9,#16212c);--blue:#1f4f7a;--blue2:#306998;--yel:#ffd43b;--code:#1e1e1e;--codeink:#d4d4d4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.top{background:var(--blue);color:#fff}
+.top .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+h1{font-weight:800;font-size:clamp(32px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.top p{margin:0 0 16px;color:#d6e4f0;max-width:44ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px 24px;margin:18px 0 0}
+.stats div{font-size:14px;color:#cfe0ee}
+.stats b{display:block;font-size:30px;line-height:1.1;color:var(--yel);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px}
+.wk{display:grid;gap:4px}
+.wk span{font-size:13px;color:#a9c3da;text-align:center}
+.cell{aspect-ratio:1;border-radius:4px;border:2px solid var(--c);background:transparent;cursor:pointer;padding:0;position:relative;transition:transform .15s}
+.cell.feita{background:var(--c)}
+.cell.atual{outline:3px solid #fff;outline-offset:1px}
+.cell:hover,.cell:focus-visible{transform:scale(1.15);outline:3px solid var(--yel);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:14px;color:#d6e4f0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.hint{font-size:13px;color:#a9c3da;margin-top:8px}
+main{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:clamp(16px,3vw,36px)}
+aside{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);display:flex;flex-direction:column;gap:10px}
+.busca{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.busca:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+select{font:inherit;font-size:16px;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.lista{overflow-y:auto;flex:1 1 auto;min-height:0;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.lista h3{font-size:13px;font-weight:600;color:var(--muted);margin:0;padding:10px 12px 4px;position:sticky;top:0;background:var(--panel)}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;font-size:15px;padding:8px 12px;cursor:pointer;min-height:44px;border-left:4px solid transparent}
+.item:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.item.sel{background:color-mix(in srgb,var(--c) 24%,transparent);border-left-color:var(--c)}
+.item .n{font:600 13px "Fira Code",monospace;color:var(--muted);width:2.4em;white-space:nowrap}
+.item .ok{width:18px;height:18px;border-radius:50%;border:2px solid var(--c)}
+.item .ok.f{background:var(--c)}
+.vazio{padding:16px;color:var(--muted)}
+.aula{min-height:60vh}
+.cab{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;color:var(--muted);font-size:14px;margin-bottom:6px}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--ink);font-weight:600}
+h2{font-weight:800;font-size:clamp(28px,3.2vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h4{font-size:19px;margin:28px 0 8px}
+.texto p{margin:0 0 12px;max-width:70ch}
+.texto ul{margin:0 0 12px;padding-left:22px;max-width:70ch}
+.texto li{margin-bottom:4px}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.btn{font:600 15px "Fira Sans",sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--blue2)}
+.btn.pri{background:var(--yel);border-color:var(--yel);color:#1b1b1b}
+.btn.on{background:var(--blue2);border-color:var(--blue2);color:#fff}
+.codigo{background:var(--code);color:var(--codeink);border-radius:10px;margin:8px 0 6px;overflow:hidden}
+.codigo .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px 6px 14px;background:#2d2d2d;font-size:13px;color:#bdbdbd}
+.codigo .bar div{display:flex;gap:6px}
+.codigo .bar button{font:600 13px "Fira Sans",sans-serif;min-height:34px;padding:4px 12px;border-radius:6px;border:1px solid #555;background:#3a3a3a;color:#eee;cursor:pointer}
+.codigo .bar button.run{background:var(--yel);color:#1b1b1b;border-color:var(--yel)}
+pre{margin:0;padding:14px;overflow-x:auto;font:15px/1.55 "Fira Code",monospace;tab-size:4}
+.k{color:#569cd6}.s{color:#ce9178}.c{color:#6a9955}.d{color:#b5cea8}.f{color:#dcdcaa}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 12px}
+th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted)}
+td code,p code,li code{font:14px "Fira Code",monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tw{overflow-x:auto}
+.ex{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:12px 16px;margin:10px 0;background:var(--panel)}
+.ex b{display:block;margin-bottom:4px}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600;color:var(--blue2);min-height:32px}
+:root[data-theme=dark] summary{color:#8cc4f0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) summary{color:#8cc4f0}}
+.reg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;border-top:1px solid var(--line);margin-top:28px;padding-top:18px}
+.reg label{font-weight:600;font-size:15px}
+.reg input[type=date]{font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);justify-self:start}
+.reg textarea,.lab textarea{font:16px/1.5 "Fira Sans",sans-serif;width:100%;min-height:80px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--blue2)}
+.lab{max-width:1240px;margin:0 auto}
+.lab h2{margin-bottom:6px}
+.lab .sub{color:var(--muted);margin:0 0 14px;max-width:70ch}
+.lab .cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+.lab .ed{font:15px/1.55 "Fira Code",monospace;background:var(--code);color:var(--codeink);border-radius:10px;border:0;min-height:300px;padding:14px;tab-size:4}
+.lab .out{background:#0c0c0c;color:#e6e6e6;font:15px/1.5 "Fira Code",monospace;border-radius:10px;padding:14px;min-height:180px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.lab .out.err{color:#ff9e8a}
+.lab label{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+.status{font-size:14px;color:var(--muted);align-self:center}
+.rodape{max-width:1240px;margin:0 auto;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+.projetar{font-size:19px}
+.projetar pre,.projetar .lab .ed,.projetar .lab .out{font-size:19px}
+.projetar h2{font-size:clamp(34px,4vw,52px)}
+@media(max-width:900px){.top .in{grid-template-columns:minmax(0,1fr)}main{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}.lista{max-height:340px}.lab .cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(10,minmax(0,1fr))}.reg{grid-template-columns:minmax(0,1fr)}table{font-size:14px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.cell{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="in">
+    <div>
+      <h1>Lógica de Programação com Python</h1>
+      <p>100 aulas de 50 minutos em 20 semanas, do raciocínio lógico às matrizes. Portugol nas primeiras semanas, depois tudo em Python no VSCode.</p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div>
+      <div class="grid" id="grade" aria-label="Grade das 100 aulas por semana"></div>
+      <div class="legend" id="legenda"></div>
+      <div class="hint">Cada coluna é uma semana. Quadrado cheio é aula dada. Clique para abrir a aula.</div>
+    </div>
+  </div>
+</header>
+
+<div class="band">
+<main>
+  <aside>
+    <input class="busca" id="busca" type="search" placeholder="Buscar aula, tema ou comando (ex.: while)" aria-label="Buscar aula">
+    <select id="filtro" aria-label="Filtrar por unidade"></select>
+    <div class="lista" id="lista"></div>
+  </aside>
+  <article class="aula" id="aula"></article>
+</main>
+</div>
+
+<section class="band" style="background:var(--panel)" id="laboratorio">
+  <div class="lab">
+    <h2>Laboratório Python</h2>
+    <p class="sub">Rode Python direto no navegador para demonstrar em sala. Se o código usa <code>input()</code>, escreva as respostas no campo Entradas, uma por linha. Na primeira execução o Python leva alguns segundos para carregar.</p>
+    <div class="cols">
+      <div>
+        <label for="editor">Código</label>
+        <textarea class="ed" id="editor" spellcheck="false"></textarea>
+        <div class="acoes">
+          <button class="btn pri" id="rodar">Executar</button>
+          <button class="btn" id="limpar">Limpar saída</button>
+          <button class="btn" id="copiarEd">Copiar código</button>
+          <span class="status" id="status"></span>
+        </div>
+      </div>
+      <div>
+        <label for="entradas">Entradas (uma por linha)</label>
+        <textarea id="entradas" spellcheck="false" style="min-height:90px;font-family:'Fira Code',monospace"></textarea>
+        <label for="saida" style="margin-top:12px">Saída</label>
+        <pre class="out" id="saida" aria-live="polite"></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band rodape" id="rodape">
+  <p>Base: Escopo e Ementa da disciplina Lógica de Programação (100h, eixo Informação e Comunicação). O progresso, as datas e as anotações ficam salvos só neste navegador; use "Copiar registro" para guardar uma cópia. Para mudar o conteúdo das aulas de forma permanente, edite o bloco <code>DADOS DAS AULAS</code> no arquivo HTML.</p>
+  <div class="acoes">
+    <button class="btn" id="projetar">Modo projeção (letra grande)</button>
+    <button class="btn" id="copiarReg">Copiar registro das aulas</button>
+    <span class="status" id="statusReg"></span>
+  </div>
+</footer>
+
+<!-- =====================================================================
+     DADOS DAS AULAS
+     Para atualizar o aplicativo, edite só este bloco.
+     - UNIDADES: as unidades da ementa (nome e cor).
+     - TEMAS: o conteúdo (explicação, códigos e exercícios). Várias aulas
+       podem usar o mesmo tema, como a aula do conteúdo e a da correção.
+     - AULAS: a sequência do escopo. Cada linha é
+       [número, tipo, título, id do tema, unidade]
+       e pode ganhar um 6º item opcional com uma observação fixa, por exemplo:
+       [12, "Prática", "Python: conceitos básicos", "pybasico", 2, "Levar pendrive com instalador"]
+     Dentro dos códigos, não use crase (`) nem a sequência cifrão+chave.
+     ===================================================================== -->
+<script>
+const UNIDADES = [
+  {id:1, nome:"Noções de lógica", cor:"#ffd43b"},
+  {id:2, nome:"Construção de algoritmos", cor:"#7cc4f2"},
+  {id:3, nome:"Variáveis, tipos e operadores", cor:"#5fd39b"},
+  {id:4, nome:"Expressões lógicas e decisão", cor:"#ff8a65"},
+  {id:5, nome:"Estruturas de repetição", cor:"#c792ea"},
+  {id:6, nome:"Subprogramas", cor:"#4dd0e1"},
+  {id:7, nome:"Vetores e matrizes", cor:"#f48fb1"}
+];
+
+const TEMAS = {
+apresentacao:{
+  texto:`<p>Apresentação do mini-currículo, da disciplina e das suas temáticas, do plano de curso, plano de aula e plano de atividades. Detalhar as aulas, o material e as avaliações.</p>
+<ul><li><b>Ferramentas:</b> Python 3 (python.org), VSCode com a extensão Python da Microsoft, e Portugol Studio ou Portugol Webstudio para os algoritmos em português.</li>
+<li><b>Como vamos trabalhar:</b> Portugol nas primeiras semanas para entender os algoritmos; da aula 21 em diante, tudo em Python.</li>
+<li><b>Unidades:</b> noções de lógica, algoritmos, variáveis e operadores, decisão, repetição, subprogramas, vetores e matrizes.</li></ul>`,
+  python:`# Nosso primeiro programa em Python
+print("Olá, turma!")
+print("Bem-vindos à Lógica de Programação.")`,
+  exercicios:[{e:"Instale o Python e o VSCode (ou confira se já estão instalados). Crie a pasta logica-python, abra no VSCode e crie o arquivo ola.py com um print do seu nome.", r:`print("Meu nome é Ana")`}]
+},
+logica:{
+  texto:`<p><b>Lógica</b> é a forma organizada de pensar para chegar a uma conclusão correta a partir de informações (premissas). <b>Raciocínio lógico</b> é usar essa organização para resolver problemas passo a passo.</p>
+<ul><li>Premissa 1: Todo aluno do curso estuda lógica.</li><li>Premissa 2: Pedro é aluno do curso.</li><li>Conclusão: Pedro estuda lógica.</li></ul>
+<p>No dia a dia usamos lógica o tempo todo: escolher o caminho mais curto, seguir uma receita, decidir se leva guarda-chuva.</p>`,
+  exercicios:[
+    {e:"Um homem precisa atravessar um rio com um lobo, uma cabra e um maço de couve. O barco só leva ele e mais um item. Se ficarem sozinhos, o lobo come a cabra e a cabra come a couve. Como atravessar?", r:"1) Leva a cabra. 2) Volta sozinho. 3) Leva o lobo. 4) Volta com a cabra. 5) Leva a couve. 6) Volta sozinho. 7) Leva a cabra."},
+    {e:"Complete a sequência: 2, 4, 8, 16, ...", r:"32 (cada número é o dobro do anterior)."}
+  ]
+},
+logprog:{
+  texto:`<p><b>Lógica de programação</b> é organizar o pensamento em uma <b>sequência lógica de instruções</b> que um computador consegue executar. O computador não adivinha: cada passo precisa ser claro, na ordem certa e sem ambiguidade.</p>
+<ul><li><b>Instrução:</b> uma ordem simples (ex.: "some 2 + 3").</li><li><b>Sequência lógica:</b> passos em ordem para atingir um objetivo.</li><li><b>Programa:</b> sequência de instruções escrita em uma linguagem de programação.</li></ul>`,
+  python:`# Uma sequência lógica: os passos acontecem em ordem
+print("1. Pegar o pão")
+print("2. Cortar o pão")
+print("3. Passar manteiga")
+print("4. Comer")`,
+  exercicios:[{e:"Escreva a sequência lógica para trocar uma lâmpada queimada.", r:"1) Desligar o interruptor. 2) Pegar uma escada e a lâmpada nova. 3) Subir na escada. 4) Retirar a lâmpada queimada. 5) Colocar a nova. 6) Descer. 7) Ligar o interruptor e testar."}]
+},
+atv1:{
+  texto:`<p>Atividade prática da unidade de noções de lógica. Resolva em duplas e registre os passos no caderno.</p>`,
+  exercicios:[
+    {e:"Torre de Hanói com 3 discos (A, B, C do menor para o maior) do pino 1 para o pino 3, movendo um disco por vez e nunca colocando um maior sobre um menor.", r:"A→3, B→2, A→2, C→3, A→1, B→3, A→3 (7 movimentos)."},
+    {e:"Escreva os passos para fazer um café coado.", r:"Ferver a água; colocar o filtro no suporte; colocar o pó; despejar a água aos poucos; esperar coar; servir."},
+    {e:"Três amigas, Ana, Bia e Cris, usam blusas azul, verde e branca. Ana não usa azul. Bia usa verde. Qual a cor de cada uma?", r:"Bia: verde. Ana não usa azul, então usa branca. Cris: azul."}
+  ]
+},
+algoritmo:{
+  texto:`<p><b>Algoritmo</b> é uma sequência finita de passos bem definidos para resolver um problema. Todo algoritmo tem:</p>
+<ul><li><b>Entrada:</b> os dados que recebe.</li><li><b>Processamento:</b> o que faz com os dados.</li><li><b>Saída:</b> o resultado.</li></ul>
+<p><b>Definição de escopo:</b> antes de escrever, delimitar o problema: o que o algoritmo deve fazer, quais dados usa, o que entrega e o que fica de fora.</p>
+<div class="tw"><table><tr><th>Problema</th><th>Entrada</th><th>Processamento</th><th>Saída</th></tr>
+<tr><td>Média do aluno</td><td>duas notas</td><td>(nota1 + nota2) / 2</td><td>média</td></tr>
+<tr><td>Área do retângulo</td><td>base e altura</td><td>base × altura</td><td>área</td></tr></table></div>`,
+  exercicios:[{e:"Defina o escopo (entrada, processamento, saída) de um algoritmo que calcula o troco de uma compra.", r:"Entrada: valor da compra e valor pago. Processamento: troco = pago − compra. Saída: valor do troco. Fora do escopo: formas de pagamento com cartão."}]
+},
+narrativa:{
+  texto:`<p><b>Descrição narrativa</b> é escrever o algoritmo em linguagem natural, em passos numerados. É fácil de entender, mas pode ser ambígua, por isso usamos depois fluxogramas e pseudocódigo (Portugol).</p>
+<ul><li>1. Ler a primeira nota.</li><li>2. Ler a segunda nota.</li><li>3. Somar as notas e dividir por 2.</li><li>4. Se a média for maior ou igual a 7, mostrar "Aprovado"; senão, mostrar "Reprovado".</li></ul>`,
+  exercicios:[{e:"Exercício 01: escreva em descrição narrativa o algoritmo para sacar dinheiro em um caixa eletrônico.", r:"1) Inserir o cartão. 2) Digitar a senha. 3) Escolher a opção saque. 4) Digitar o valor. 5) Se houver saldo, retirar o dinheiro; senão, ver a mensagem de saldo insuficiente. 6) Retirar o cartão."}]
+},
+fluxograma:{
+  texto:`<p><b>Fluxograma</b> é a representação gráfica do algoritmo com símbolos padronizados ligados por setas que mostram o fluxo.</p>
+<div class="tw"><table><tr><th>Símbolo</th><th>Significado</th></tr>
+<tr><td>Oval (terminal)</td><td>Início e fim</td></tr>
+<tr><td>Paralelogramo</td><td>Entrada ou saída de dados</td></tr>
+<tr><td>Retângulo</td><td>Processamento (cálculo, atribuição)</td></tr>
+<tr><td>Losango</td><td>Decisão (pergunta com sim ou não)</td></tr>
+<tr><td>Seta</td><td>Sentido do fluxo</td></tr></table></div>
+<p>Exemplo da média: Início → Ler nota1, nota2 → media = (nota1+nota2)/2 → media ≥ 7? → Sim: "Aprovado" / Não: "Reprovado" → Fim.</p>
+<p>Aula 8 começa com a correção do Exercício 01 (aula 7).</p>`,
+  exercicios:[{e:"Desenhe o fluxograma de um algoritmo que lê a idade e informa se a pessoa pode votar (16 anos ou mais).", r:"Início → (paralelogramo) Ler idade → (losango) idade ≥ 16? → Sim: mostrar \"Pode votar\" / Não: mostrar \"Não pode votar\" → Fim."}]
+},
+atv2:{
+  texto:`<p>Atividade prática de algoritmos: descrição narrativa e fluxograma. Depois, correção coletiva no quadro.</p>`,
+  exercicios:[
+    {e:"Descrição narrativa e fluxograma: ler dois números e mostrar o maior.", r:"Ler A e B; se A > B mostrar A, senão mostrar B. Fluxograma: início, entrada A,B, losango A>B?, duas saídas, fim."},
+    {e:"Fluxograma: ler o preço de um produto e aplicar 10% de desconto.", r:"Início → Ler preco → novo = preco × 0,9 → Mostrar novo → Fim."}
+  ]
+},
+linguagens:{
+  texto:`<p><b>Programação estruturada:</b> o programa é uma sequência de instruções organizada em blocos de sequência, decisão e repetição, e em funções. Ex.: C, Pascal, Portugol.</p>
+<p><b>Programação orientada a objetos (POO):</b> o programa é organizado em <b>objetos</b> que reúnem dados (atributos) e ações (métodos), criados a partir de <b>classes</b>. Ex.: Java, C#.</p>
+<p><b>Python</b> aceita os dois estilos. Nesta disciplina usamos o estilo estruturado.</p>`,
+  python:`# Estilo estruturado
+nome = "Rex"
+print(nome, "está latindo")
+
+# Estilo orientado a objetos (só para conhecer)
+class Cachorro:
+    def __init__(self, nome):
+        self.nome = nome
+    def latir(self):
+        print(self.nome, "está latindo")
+
+c = Cachorro("Rex")
+c.latir()`,
+  exercicios:[{e:"Pesquise e classifique: C, Java, Python, Pascal, C#. Quais são estruturadas, quais orientadas a objetos, quais aceitam os dois?", r:"Estruturadas: C, Pascal. Orientadas a objetos: Java, C#. Aceita os dois: Python (C# e Java também permitem trechos estruturados)."}]
+},
+pybasico:{
+  texto:`<p><b>Python</b> é uma linguagem interpretada, gratuita, de sintaxe simples, muito usada em automação, dados, web e IA.</p>
+<ul><li><b>No VSCode:</b> instale a extensão Python, crie um arquivo <code>.py</code> e execute com o botão ▶ ou no terminal com <code>python arquivo.py</code>.</li>
+<li><b>print()</b> mostra informações na tela.</li>
+<li><b>Comentários</b> começam com <code>#</code> e o computador ignora.</li>
+<li><b>Indentação</b> (recuo de 4 espaços) define os blocos de código. Ela é obrigatória.</li>
+<li>Python diferencia maiúsculas de minúsculas: <code>nome</code> e <code>Nome</code> são diferentes.</li></ul>`,
+  python:`# Conceitos básicos
+print("Python é legal!")
+print(10 + 5)
+print("Resultado:", 7 * 3)
+idade = 16
+if idade >= 16:
+    print("Pode votar")  # repare no recuo`,
+  exercicios:[{e:"No VSCode, crie apresentacao.py que mostra seu nome, sua idade e sua cidade, cada um em uma linha.", r:`print("Nome: Ana")
+print("Idade: 16")
+print("Cidade: Fortaleza")`}]
+},
+atv3:{
+  texto:`<p>Atividade prática no VSCode com os conceitos básicos de Python.</p>`,
+  exercicios:[
+    {e:"Mostre na tela um cartão com 3 linhas: título, nome da escola e turma.", r:`print("=== CARTÃO ===")
+print("Escola: EEEP Exemplo")
+print("Turma: 1º Informática")`},
+    {e:"Mostre o resultado de 15 + 27, 9 × 8 e 100 / 4.", r:`print(15 + 27)
+print(9 * 8)
+print(100 / 4)`}
+  ]
+},
+traducao:{
+  texto:`<p><b>Programa</b> é o algoritmo escrito em uma linguagem de programação. Para ser <b>executado</b>, ele precisa ser traduzido para a linguagem de máquina.</p>
+<div class="tw"><table><tr><th>Método</th><th>Como funciona</th><th>Exemplos</th></tr>
+<tr><td>Compilação</td><td>Traduz o programa inteiro antes, gerando um executável.</td><td>C, C++, Pascal</td></tr>
+<tr><td>Interpretação</td><td>Traduz e executa linha por linha, na hora.</td><td>Python, JavaScript</td></tr></table></div>
+<p>Compilado costuma ser mais rápido para executar; interpretado é mais rápido para testar e corrigir.</p>`,
+  python:`# Python é interpretado: as linhas rodam em ordem
+print("linha 1")
+print("linha 2")
+print(10 / 0)   # erro só aparece quando chega aqui
+print("linha 4")`,
+  exercicios:[{e:"Exercício 02: explique a diferença entre compilação e interpretação e explique por que, no exemplo acima, as linhas 1 e 2 aparecem antes do erro.", r:"Na compilação o programa todo é traduzido antes; na interpretação a tradução é feita linha a linha. Como Python é interpretado, ele executa as linhas 1 e 2 e só encontra a divisão por zero ao chegar na linha 3."}]
+},
+portpy:{
+  texto:`<p>O mesmo algoritmo escrito em Portugol e em Python. Compare a estrutura: em Portugol declaramos o tipo das variáveis; em Python o tipo é definido pelo valor.</p>`,
+  portugol:`programa
+{
+    funcao inicio()
+    {
+        real n1, n2, media
+        escreva("Nota 1: ")
+        leia(n1)
+        escreva("Nota 2: ")
+        leia(n2)
+        media = (n1 + n2) / 2
+        escreva("Média: ", media)
+    }
+}`,
+  python:`n1 = float(input("Nota 1: "))
+n2 = float(input("Nota 2: "))
+media = (n1 + n2) / 2
+print("Média:", media)`,
+  entradas:"8\n6",
+  exercicios:[{e:"Escreva em Portugol e em Python um programa que lê a base e a altura e mostra a área do retângulo.", r:`base = float(input("Base: "))
+altura = float(input("Altura: "))
+print("Área:", base * altura)`}]
+},
+atv4:{
+  texto:`<p>Atividade prática: traduzir algoritmos de Portugol para Python e executar.</p>`,
+  exercicios:[
+    {e:"Traduza para Python: real c; leia(c); escreva(c * 1.8 + 32)", r:`c = float(input("Celsius: "))
+print(c * 1.8 + 32)`},
+    {e:"Leia um número e mostre o dobro e o triplo.", r:`n = int(input("Número: "))
+print("Dobro:", n * 2)
+print("Triplo:", n * 3)`}
+  ]
+},
+varport:{
+  texto:`<p><b>Variável</b> é um espaço na memória, com um nome, que guarda um valor que pode mudar. Em Python, a variável nasce quando recebe um valor com <code>=</code>, e o tipo é definido por esse valor.</p>
+<div class="tw"><table><tr><th>Tipo primitivo</th><th>Guarda</th><th>Exemplo</th></tr>
+<tr><td><code>int</code></td><td>números inteiros</td><td>15, -3</td></tr>
+<tr><td><code>float</code></td><td>números com casas decimais</td><td>7.5</td></tr>
+<tr><td><code>str</code></td><td>texto (um ou vários caracteres)</td><td>"Maria", "A"</td></tr>
+<tr><td><code>bool</code></td><td>verdadeiro ou falso</td><td>True, False</td></tr></table></div>
+<p>Regras para nomes: começar com letra ou _, sem espaços, sem acentos, sem palavras reservadas (como <code>if</code> ou <code>for</code>). Use nomes que explicam: <code>idade</code> é melhor que <code>x</code>.</p>`,
+  python:`idade = 16
+altura = 1.72
+inicial = "R"
+nome = "Rafa"
+estudante = True
+print(nome, idade, altura, inicial, estudante)`,
+  exercicios:[{e:"Crie variáveis para guardar: nome do produto, quantidade em estoque, preço e se está em promoção. Mostre todas com print.", r:`produto = "Mochila"
+quantidade = 12
+preco = 89.90
+promocao = True
+print(produto, quantidade, preco, promocao)`}]
+},
+atribport:{
+  texto:`<p><b>Atribuição</b> é guardar um valor na variável com <code>=</code>. O valor pode mudar ao longo do programa: vale sempre o último atribuído. <b>Constante</b> é um valor que não deve mudar; em Python escrevemos em MAIÚSCULAS. <b>Comentários</b> começam com <code>#</code>.</p>`,
+  python:`PI = 3.14          # constante
+raio = 2.0
+area = PI * raio * raio
+print("Área:", area)
+
+pontos = 10
+pontos = pontos + 5   # o valor muda
+print("Pontos:", pontos)`,
+  exercicios:[{e:"Exercício 03: crie a constante TAXA = 0.1 e a variável salario = 2000.0. Calcule e mostre o desconto (salario × TAXA).", r:`TAXA = 0.1
+salario = 2000.0
+desconto = salario * TAXA
+print("Desconto:", desconto)`}]
+},
+numport:{
+  texto:`<p>Valores numéricos: <code>int</code> para contagens (alunos, vidas, pontos) e <code>float</code> para medidas e dinheiro. Quando misturamos os dois numa conta, o resultado vira <code>float</code>.</p>
+<p>A aula 23 começa com a correção do Exercício 03 (aula 22).</p>`,
+  python:`vidas = 3
+dano = 0.5
+print(vidas - dano)     # 2.5 (float)
+print(type(vidas), type(dano))
+print(7 / 2)            # 3.5
+print(7 // 2)           # 3 (parte inteira)`,
+  exercicios:[{e:"Calcule o total de uma compra de 3 cadernos a R$ 12,50.", r:`qtd = 3
+preco = 12.50
+total = qtd * preco
+print(total)   # 37.5`}]
+},
+logicoport:{
+  texto:`<p>O tipo <code>bool</code> guarda só <code>True</code> ou <code>False</code>. Toda comparação gera um valor booleano, e é com eles que o programa vai tomar decisões mais à frente.</p>`,
+  python:`idade = 17
+maior = idade >= 18
+matriculado = True
+print("Maior de idade?", maior)
+print("Matriculado?", matriculado)`,
+  exercicios:[{e:"Crie a variável aprovado que recebe o resultado de nota >= 7, para nota = 8.", r:`nota = 8.0
+aprovado = nota >= 7
+print(aprovado)   # True`}]
+},
+atv5:{
+  texto:`<p>Atividade prática de variáveis e tipos em Python, com correção ao final.</p>`,
+  exercicios:[
+    {e:"Qual tipo usar para: idade, nome, salário, possui CNH, letra inicial?", r:"int, str, float, bool, str."},
+    {e:"Crie variáveis com nome do aluno e duas notas, calcule a média e mostre.", r:`nome = "Ana"
+n1 = 8.0
+n2 = 6.0
+media = (n1 + n2) / 2
+print(nome, media)`}
+  ]
+},
+tipospy:{
+  texto:`<p>Em Python não declaramos o tipo: ele é definido pelo valor atribuído. A função <code>type()</code> mostra o tipo.</p>
+<div class="tw"><table><tr><th>Tipo</th><th>Python</th><th>Exemplo</th></tr>
+<tr><td>inteiro</td><td><code>int</code></td><td>idade = 16</td></tr>
+<tr><td>real</td><td><code>float</code></td><td>altura = 1.65</td></tr>
+<tr><td>cadeia / caracter</td><td><code>str</code></td><td>nome = "Ana"</td></tr>
+<tr><td>logico</td><td><code>bool</code></td><td>ativo = True</td></tr></table></div>`,
+  python:`idade = 16
+altura = 1.65
+nome = "Ana"
+ativo = True
+print(type(idade), type(altura))
+print(type(nome), type(ativo))`,
+  exercicios:[{e:"Crie variáveis para produto, quantidade, preço e em_promocao e mostre o tipo de cada uma.", r:`produto = "Caderno"
+quantidade = 3
+preco = 12.5
+em_promocao = False
+print(type(produto), type(quantidade), type(preco), type(em_promocao))`}]
+},
+atribpy:{
+  texto:`<p>Atribuição em Python usa <code>=</code>. Não há palavra <code>const</code>: por convenção, <b>constantes</b> são escritas em MAIÚSCULAS e não devem ser alteradas. Comentários usam <code>#</code>. Dá para atribuir várias variáveis de uma vez.</p>`,
+  python:`PI = 3.14          # constante (convenção)
+raio = 2
+area = PI * raio ** 2
+print("Área:", area)
+
+a, b = 5, 10      # atribuição múltipla
+a, b = b, a       # troca de valores
+print(a, b)`,
+  exercicios:[{e:"Exercício 04: crie a constante TAXA = 0.1, a variável salario = 2000 e mostre o desconto e o salário líquido.", r:`TAXA = 0.1
+salario = 2000
+desconto = salario * TAXA
+print("Desconto:", desconto)
+print("Líquido:", salario - desconto)`}]
+},
+numpy:{
+  texto:`<p><code>int</code> e <code>float</code> em Python. A divisão <code>/</code> sempre dá float; <code>//</code> dá a divisão inteira; <code>round()</code> arredonda.</p>
+<p>A aula 28 começa com a correção do Exercício 04 (aula 27).</p>`,
+  python:`a = 7
+b = 2
+print(a / b)     # 3.5
+print(a // b)    # 3
+print(a % b)     # 1
+print(round(10 / 3, 2))  # 3.33
+print(int(3.9), float(5))`,
+  exercicios:[{e:"Calcule o total de 3 cadernos a R$ 12,50 e mostre com 2 casas decimais.", r:`total = 3 * 12.50
+print(f"Total: R$ {total:.2f}")`}]
+},
+boolpy:{
+  texto:`<p>O tipo <code>bool</code> tem dois valores: <code>True</code> e <code>False</code> (com maiúscula). Comparações produzem valores booleanos.</p>`,
+  python:`idade = 17
+maior = idade >= 18
+print("Maior de idade?", maior)
+print(type(maior))
+print(10 == 10, 3 > 5)`,
+  exercicios:[{e:"Para nota = 8, crie aprovado = nota >= 7 e mostre o resultado.", r:`nota = 8
+aprovado = nota >= 7
+print(aprovado)   # True`}]
+},
+atv6:{
+  texto:`<p>Atividade prática de variáveis, tipos e operadores em Python.</p>`,
+  exercicios:[
+    {e:"Calcule a idade em dias de alguém com 16 anos (use 365 dias por ano).", r:`idade = 16
+print(idade * 365)`},
+    {e:"Troque os valores de x = 3 e y = 8 e mostre antes e depois.", r:`x, y = 3, 8
+print(x, y)
+x, y = y, x
+print(x, y)`}
+  ]
+},
+esport:{
+  texto:`<p><b>Entrada</b> de dados: <code>input()</code> espera o usuário digitar e devolve o texto. <b>Saída</b>: <code>print()</code> mostra na tela. Juntos, deixam o programa conversar com quem usa.</p>`,
+  python:`nome = input("Qual o seu nome? ")
+cidade = input("Em que cidade você mora? ")
+print("Olá,", nome + "!")
+print("Que legal morar em", cidade)`,
+  entradas:"Bia\nFortaleza",
+  exercicios:[{e:"Exercício 05: leia o nome e o anime ou mangá favorito da pessoa e mostre uma frase com os dois.", r:`nome = input("Nome: ")
+fav = input("Mangá favorito: ")
+print(nome, "curte", fav)`}]
+},
+aritport:{
+  texto:`<div class="tw"><table><tr><th>Operador</th><th>Operação</th><th>Exemplo</th></tr>
+<tr><td>+</td><td>soma</td><td>5 + 2 = 7</td></tr><tr><td>-</td><td>subtração</td><td>5 - 2 = 3</td></tr>
+<tr><td>*</td><td>multiplicação</td><td>5 * 2 = 10</td></tr><tr><td>/</td><td>divisão</td><td>5 / 2 = 2.5</td></tr>
+<tr><td>%</td><td>resto</td><td>5 % 2 = 1</td></tr></table></div>
+<p><b>Precedência:</b> primeiro parênteses, depois * / // %, por último + -. Lembre: <code>input()</code> devolve texto, então converta com <code>int()</code> antes da conta.</p>
+<p>A aula 32 começa com a correção do Exercício 05 (aula 31).</p>`,
+  python:`a = int(input("a: "))
+b = int(input("b: "))
+print("Soma:", a + b)
+print("Produto:", a * b)
+print("Resto:", a % b)
+print("Expressão:", (a + b) * 2)`,
+  entradas:"9\n4",
+  exercicios:[{e:"Leia a idade de três amigos e mostre a média de idade.", r:`a = int(input("Idade 1: "))
+b = int(input("Idade 2: "))
+c = int(input("Idade 3: "))
+print("Média:", (a + b + c) / 3)`}]
+},
+atv7:{
+  texto:`<p>Atividade prática de entrada, saída e operadores aritméticos.</p>`,
+  exercicios:[
+    {e:"Leia três notas e mostre a média.", r:`n1 = float(input("Nota 1: "))
+n2 = float(input("Nota 2: "))
+n3 = float(input("Nota 3: "))
+print((n1 + n2 + n3) / 3)`},
+    {e:"Leia a quantidade de episódios de uma série e a duração de cada um (minutos). Mostre o tempo total em horas e minutos.", r:`eps = int(input("Episódios: "))
+dur = int(input("Minutos por episódio: "))
+total = eps * dur
+print(total // 60, "h", total % 60, "min")`}
+  ]
+},
+espy:{
+  texto:`<p><code>input()</code> lê o que o usuário digita e sempre devolve texto (<code>str</code>). Para fazer contas, converta com <code>int()</code> ou <code>float()</code>. <code>print()</code> mostra na tela; a <b>f-string</b> facilita montar mensagens.</p>`,
+  python:`nome = input("Qual o seu nome? ")
+idade = int(input("Qual a sua idade? "))
+print(f"Olá, {nome}! Ano que vem você terá {idade + 1} anos.")`,
+  entradas:"Ana\n16",
+  exercicios:[{e:"Exercício 06: leia o nome e o ano de nascimento e mostre a idade em 2026.", r:`nome = input("Nome: ")
+ano = int(input("Ano de nascimento: "))
+print(f"{nome} tem {2026 - ano} anos")`}]
+},
+aritpy:{
+  texto:`<div class="tw"><table><tr><th>Operador</th><th>Operação</th><th>Exemplo</th></tr>
+<tr><td>+ - *</td><td>soma, subtração, multiplicação</td><td>5 * 2 = 10</td></tr>
+<tr><td>/</td><td>divisão (float)</td><td>5 / 2 = 2.5</td></tr>
+<tr><td>//</td><td>divisão inteira</td><td>5 // 2 = 2</td></tr>
+<tr><td>%</td><td>resto</td><td>5 % 2 = 1</td></tr>
+<tr><td>**</td><td>potência</td><td>2 ** 3 = 8</td></tr></table></div>
+<p>A aula 37 começa com a correção do Exercício 06 (aula 36).</p>`,
+  python:`a = int(input("a: "))
+b = int(input("b: "))
+print("Soma:", a + b)
+print("Divisão:", a / b)
+print("Divisão inteira:", a // b)
+print("Resto:", a % b)
+print("Potência:", a ** b)`,
+  entradas:"7\n2",
+  exercicios:[{e:"Leia um valor em reais e mostre quantas notas de 10 e quanto sobra.", r:`valor = int(input("Valor: "))
+print("Notas de 10:", valor // 10)
+print("Sobra:", valor % 10)`}]
+},
+atv8:{
+  texto:`<p>Atividade prática de entrada, saída e operadores em Python, no VSCode.</p>`,
+  exercicios:[
+    {e:"Leia a temperatura em Celsius e mostre em Fahrenheit (F = C × 1,8 + 32).", r:`c = float(input("Celsius: "))
+print(f"{c * 1.8 + 32:.1f} °F")`},
+    {e:"Leia o total de minutos e mostre em horas e minutos.", r:`m = int(input("Minutos: "))
+print(m // 60, "h", m % 60, "min")`},
+    {e:"Leia o valor da conta e mostre o valor com 10% de serviço.", r:`conta = float(input("Conta: "))
+print(f"Total: R$ {conta * 1.1:.2f}")`}
+  ]
+},
+logport:{
+  texto:`<p><b>Expressão lógica</b> é uma expressão cujo resultado é <code>True</code> ou <code>False</code>. Os <b>operadores lógicos</b> combinam condições:</p>
+<ul><li><code>not</code>: inverte o valor.</li><li><code>and</code>: verdadeiro só se as duas forem verdadeiras.</li><li><code>or</code>: verdadeiro se pelo menos uma for verdadeira.</li></ul>
+<div class="tw"><table><tr><th>A</th><th>B</th><th>A and B</th><th>A or B</th><th>not A</th></tr>
+<tr><td>V</td><td>V</td><td>V</td><td>V</td><td>F</td></tr><tr><td>V</td><td>F</td><td>F</td><td>V</td><td>F</td></tr>
+<tr><td>F</td><td>V</td><td>F</td><td>V</td><td>V</td></tr><tr><td>F</td><td>F</td><td>F</td><td>F</td><td>V</td></tr></table></div>`,
+  python:`tem_ingresso = True
+tem_documento = False
+print("Entra?", tem_ingresso and tem_documento)   # False
+print("Pelo menos um?", tem_ingresso or tem_documento)  # True
+print("Sem documento?", not tem_documento)        # True`,
+  exercicios:[{e:"Monte a tabela verdade de (A and B) or not A.", r:"V V → V; V F → F; F V → V; F F → V."}]
+},
+relport:{
+  texto:`<p><b>Operadores relacionais</b> comparam valores e dão resultado <code>True</code> ou <code>False</code>.</p>
+<div class="tw"><table><tr><th>Operador</th><th>Significado</th></tr>
+<tr><td>==</td><td>igual</td></tr><tr><td>!=</td><td>diferente</td></tr><tr><td>&gt; / &lt;</td><td>maior / menor</td></tr><tr><td>&gt;= / &lt;=</td><td>maior ou igual / menor ou igual</td></tr></table></div>
+<p>Cuidado: <code>=</code> guarda um valor; <code>==</code> compara.</p>`,
+  python:`nivel = int(input("Seu nível no jogo: "))
+print("Pode entrar na arena?", nivel >= 10)
+print("É nível máximo?", nivel == 99)
+print("Ainda é iniciante?", nivel < 5)`,
+  entradas:"12",
+  exercicios:[{e:"Exercício 07: leia a idade e a frequência (%) de um aluno e mostre True se ele pode fazer a prova (idade >= 14 e frequência >= 75).", r:`idade = int(input("Idade: "))
+freq = float(input("Frequência: "))
+print(idade >= 14 and freq >= 75)`}]
+},
+logpy:{
+  texto:`<p>Em Python os operadores lógicos são <code>not</code>, <code>and</code> e <code>or</code>, com a mesma tabela verdade da aula 41 (<code>True</code>/<code>False</code>).</p>`,
+  python:`idade = 17
+autorizado = False
+print(idade >= 16 and idade < 18)   # True
+print(idade >= 18 or autorizado)    # False
+print(not autorizado)               # True
+
+# tabela verdade do and
+for a in (True, False):
+    for b in (True, False):
+        print(a, b, a and b)`,
+  exercicios:[{e:"Mostre a tabela verdade do or usando o mesmo modelo do exemplo.", r:`for a in (True, False):
+    for b in (True, False):
+        print(a, b, a or b)`}]
+},
+relpy:{
+  texto:`<p>Os relacionais em Python são os mesmos: <code>== != &gt; &lt; &gt;= &lt;=</code>. Python ainda permite comparações encadeadas, como <code>0 &lt;= nota &lt;= 10</code>.</p>`,
+  python:`nota = float(input("Nota: "))
+print("Aprovado?", nota >= 7)
+print("Nota válida?", 0 <= nota <= 10)
+print("Nota máxima?", nota == 10)`,
+  entradas:"8.5",
+  exercicios:[{e:"Leia idade e frequência e mostre True se o aluno pode fazer a prova (idade >= 14 e frequência >= 75).", r:`idade = int(input("Idade: "))
+freq = float(input("Frequência: "))
+print(idade >= 14 and freq >= 75)`}]
+},
+atv9:{
+  texto:`<p>Atividade prática de operadores relacionais e lógicos em Python.</p>`,
+  exercicios:[
+    {e:"Leia um número e mostre True se ele é par e positivo.", r:`n = int(input("Número: "))
+print(n % 2 == 0 and n > 0)`},
+    {e:"Leia um ano e mostre se é bissexto (divisível por 4 e não por 100, ou divisível por 400).", r:`ano = int(input("Ano: "))
+print((ano % 4 == 0 and ano % 100 != 0) or ano % 400 == 0)`}
+  ]
+},
+condicao:{
+  texto:`<p><b>Estrutura de condição</b> (ou decisão) faz o programa escolher um caminho conforme uma condição. O bloco só roda se a condição for <code>True</code>.</p>
+<p>Em Python: <code>if condição:</code> e o bloco recuado em 4 espaços.</p>`,
+  python:`nota = 8
+if nota >= 7:
+    print("Aprovado")
+print("Fim")`,
+  exercicios:[{e:"Dê três exemplos do dia a dia que são uma decisão do tipo \"se... então...\".", r:"Se chover, levo guarda-chuva. Se o sinal estiver vermelho, paro. Se tiver saldo, faço a compra."}]
+},
+seport:{
+  texto:`<p>O <code>if</code> executa o bloco recuado somente quando a condição é verdadeira. Esquecer os dois-pontos (<code>:</code>) ou o recuo é o erro mais comum.</p>`,
+  python:`hp = int(input("HP do personagem: "))
+if hp <= 0:
+    print("GAME OVER")
+if hp > 0:
+    print("Continue lutando!")`,
+  entradas:"0",
+  exercicios:[{e:"Exercício 08: leia a temperatura e, se for maior que 30, mostre \"Está quente!\".", r:`t = float(input("Temperatura: "))
+if t > 30:
+    print("Está quente!")`}]
+},
+ifpy:{
+  texto:`<p>Em Python: <code>if</code>, a condição, dois-pontos e o bloco recuado em 4 espaços. Esquecer os dois-pontos ou o recuo é o erro mais comum.</p>`,
+  python:`idade = int(input("Idade: "))
+if idade >= 16:
+    print("Você já pode votar!")
+print("Fim do programa")`,
+  entradas:"17",
+  exercicios:[{e:"Leia a temperatura e, se for maior que 30, mostre \"Está quente!\".", r:`t = float(input("Temperatura: "))
+if t > 30:
+    print("Está quente!")`}]
+},
+atv10:{
+  texto:`<p>Atividade prática com a condição simples (SE / IF).</p>`,
+  exercicios:[
+    {e:"Leia um número e, se for negativo, mostre \"Número negativo\".", r:`n = float(input("Número: "))
+if n < 0:
+    print("Número negativo")`},
+    {e:"Leia o valor da compra; se for acima de R$ 100, mostre o valor com 10% de desconto.", r:`v = float(input("Compra: "))
+if v > 100:
+    print("Com desconto:", v * 0.9)`}
+  ]
+},
+senaoport:{
+  texto:`<p><code>if ... else</code> define dois caminhos: um para verdadeiro, outro para falso. Uma <b>condição aninhada</b> é um <code>if</code> dentro de outro, para testar mais de duas possibilidades.</p>`,
+  python:`media = float(input("Média: "))
+if media >= 7:
+    print("Aprovado")
+else:
+    if media >= 5:
+        print("Recuperação")
+    else:
+        print("Reprovado")`,
+  entradas:"5.5",
+  exercicios:[{e:"Exercício 09: leia um número e mostre se é par ou ímpar.", r:`n = int(input("Número: "))
+if n % 2 == 0:
+    print("Par")
+else:
+    print("Ímpar")`}]
+},
+ifelsepy:{
+  texto:`<p><code>if ... else</code> em Python. O <code>else</code> não tem condição e fica alinhado com o <code>if</code>.</p>`,
+  python:`media = float(input("Média: "))
+if media >= 7:
+    print("Aprovado")
+else:
+    if media >= 5:
+        print("Recuperação")
+    else:
+        print("Reprovado")`,
+  entradas:"6",
+  exercicios:[{e:"Leia um número e mostre se é par ou ímpar.", r:`n = int(input("Número: "))
+if n % 2 == 0:
+    print("Par")
+else:
+    print("Ímpar")`}]
+},
+atv11:{
+  texto:`<p>Atividade prática com SE-SENÃO e IF-ELSE.</p>`,
+  exercicios:[
+    {e:"Leia dois números e mostre o maior (ou \"iguais\").", r:`a = float(input("a: "))
+b = float(input("b: "))
+if a > b:
+    print(a)
+else:
+    if b > a:
+        print(b)
+    else:
+        print("iguais")`},
+    {e:"Leia a idade e mostre \"Menor de idade\" ou \"Maior de idade\".", r:`i = int(input("Idade: "))
+if i >= 18:
+    print("Maior de idade")
+else:
+    print("Menor de idade")`}
+  ]
+},
+elifpy:{
+  texto:`<p><code>elif</code> (else if) testa várias condições em sequência sem precisar aninhar. Só o primeiro bloco verdadeiro é executado.</p>`,
+  python:`media = float(input("Média: "))
+if media >= 9:
+    print("Excelente")
+elif media >= 7:
+    print("Aprovado")
+elif media >= 5:
+    print("Recuperação")
+else:
+    print("Reprovado")`,
+  entradas:"7.5",
+  exercicios:[{e:"Exercício 10: leia o IMC e classifique: abaixo de 18.5 magreza; até 24.9 normal; até 29.9 sobrepeso; acima obesidade.", r:`imc = float(input("IMC: "))
+if imc < 18.5:
+    print("Magreza")
+elif imc < 25:
+    print("Normal")
+elif imc < 30:
+    print("Sobrepeso")
+else:
+    print("Obesidade")`}]
+},
+escolha:{
+  texto:`<p>A estrutura <b>escolha-caso</b> compara uma variável com vários valores possíveis. É ideal para menus. Em Python ela é o <code>match/case</code> (Python 3.10 ou mais novo); <code>case _</code> trata os demais valores. Também dá para fazer o mesmo com <code>if/elif</code>.</p>`,
+  python:`opcao = int(input("1-Somar 2-Subtrair: "))
+match opcao:
+    case 1:
+        print("Você escolheu somar")
+    case 2:
+        print("Você escolheu subtrair")
+    case _:
+        print("Opção inválida")`,
+  entradas:"2",
+  exercicios:[{e:"Exercício 11: leia um número de 1 a 7 e mostre o dia da semana (1 = domingo). Outro valor: \"Dia inválido\".", r:`d = int(input("Dia (1-7): "))
+match d:
+    case 1:
+        print("Domingo")
+    case 2:
+        print("Segunda")
+    case 3:
+        print("Terça")
+    case 4:
+        print("Quarta")
+    case 5:
+        print("Quinta")
+    case 6:
+        print("Sexta")
+    case 7:
+        print("Sábado")
+    case _:
+        print("Dia inválido")`}]
+},
+paraport:{
+  texto:`<p><b>Estrutura de repetição</b> (laço) executa um bloco várias vezes. O <code>for</code> é usado quando sabemos quantas vezes repetir. <code>range(início, fim)</code> gera os números; o fim não entra.</p>`,
+  python:`for i in range(1, 11):
+    print("7 x", i, "=", 7 * i)`,
+  exercicios:[{e:"Exercício 12: mostre os números pares de 0 a 20 usando for.", r:`for i in range(0, 21, 2):
+    print(i)`}]
+},
+forpy:{
+  texto:`<p>O <code>for</code> do Python percorre uma sequência. Com <code>range(início, fim, passo)</code> geramos números; o fim não entra.</p>`,
+  python:`for i in range(1, 11):
+    print(f"7 x {i} = {7 * i}")
+
+for letra in "PYTHON":
+    print(letra)`,
+  exercicios:[{e:"Mostre os pares de 0 a 20 e depois a soma de 1 a 100.", r:`for i in range(0, 21, 2):
+    print(i)
+soma = 0
+for i in range(1, 101):
+    soma = soma + i
+print("Soma:", soma)`}]
+},
+atv12:{
+  texto:`<p>Atividade prática com PARA e FOR.</p>`,
+  exercicios:[
+    {e:"Leia um número e mostre a tabuada dele de 1 a 10.", r:`n = int(input("Número: "))
+for i in range(1, 11):
+    print(n, "x", i, "=", n * i)`},
+    {e:"Leia 5 notas e mostre a média.", r:`soma = 0
+for i in range(5):
+    soma += float(input("Nota: "))
+print("Média:", soma / 5)`}
+  ]
+},
+enqport:{
+  texto:`<p><code>while</code> repete enquanto a condição for verdadeira. Usado quando não sabemos quantas vezes vai repetir. Cuidado com o <b>laço infinito</b>: algo dentro do bloco precisa mudar a condição.</p>`,
+  python:`senha = ""
+while senha != "1234":
+    senha = input("Digite a senha: ")
+print("Acesso liberado!")`,
+  entradas:"0000\n1234",
+  exercicios:[{e:"Exercício 13: faça uma contagem regressiva de 10 até 0 com while.", r:`i = 10
+while i >= 0:
+    print(i)
+    i -= 1`}]
+},
+whilepy:{
+  texto:`<p><code>while</code> em Python funciona como o <code>enquanto</code>. Use <code>break</code> para sair do laço antes.</p>`,
+  python:`senha = ""
+while senha != "1234":
+    senha = input("Digite a senha: ")
+print("Acesso liberado!")
+
+i = 10
+while i >= 0:
+    print(i)
+    i -= 1`,
+  entradas:"1111\n1234",
+  exercicios:[{e:"Leia números até o usuário digitar 0 e mostre a soma.", r:`soma = 0
+n = int(input("Número: "))
+while n != 0:
+    soma += n
+    n = int(input("Número: "))
+print("Soma:", soma)`}]
+},
+atv13:{
+  texto:`<p>Atividade prática com ENQUANTO e WHILE.</p>`,
+  exercicios:[
+    {e:"Jogo de adivinhação: o número secreto é 7; repita até acertar, dizendo \"maior\" ou \"menor\".", r:`secreto = 7
+palpite = 0
+while palpite != secreto:
+    palpite = int(input("Palpite: "))
+    if palpite < secreto:
+        print("É maior")
+    elif palpite > secreto:
+        print("É menor")
+print("Acertou!")`},
+    {e:"Leia notas até digitar -1 e mostre a média.", r:`soma, qtd = 0, 0
+n = float(input("Nota: "))
+while n != -1:
+    soma += n
+    qtd += 1
+    n = float(input("Nota: "))
+if qtd > 0:
+    print("Média:", soma / qtd)`}
+  ]
+},
+subprog:{
+  texto:`<p><b>Subprogramas</b> são blocos de código com nome que realizam uma tarefa e podem ser chamados várias vezes. Deixam o programa organizado e evitam repetição. Em Python, criamos com <code>def</code>.</p>
+<ul><li><b>Procedimento:</b> executa uma tarefa e não devolve valor.</li><li><b>Função:</b> executa e <b>retorna</b> um valor com <code>return</code>.</li>
+<li><b>Variável local:</b> criada dentro da função; só existe lá.</li><li><b>Variável global:</b> criada fora; todos enxergam (para alterar dentro da função, use <code>global</code>).</li></ul>`,
+  python:`contador = 0          # global
+
+def contar():
+    global contador
+    passo = 1         # local
+    contador = contador + passo
+
+contar()
+contar()
+print(contador)       # 2`,
+  exercicios:[{e:"No exemplo, por que não podemos usar a variável passo fora de contar()?", r:"Porque passo é local da função contar(): só existe enquanto contar() executa."}]
+},
+proc:{
+  texto:`<p><b>Procedimento</b> é uma função que faz uma tarefa e não usa <code>return</code>. Pode receber <b>parâmetros</b>, que são os valores passados entre parênteses.</p>`,
+  python:`def linha():
+    print("-" * 20)
+
+def saudacao(nome):
+    print("Olá,", nome + "!")
+
+linha()
+saudacao("Ana")
+saudacao("Pedro")
+linha()`,
+  exercicios:[{e:"Exercício 14: crie o procedimento tabuada(n) que mostra a tabuada de n e chame para 3 e 5.", r:`def tabuada(n):
+    for i in range(1, 11):
+        print(n, "x", i, "=", n * i)
+
+tabuada(3)
+tabuada(5)`}]
+},
+func:{
+  texto:`<p><b>Função</b> devolve um valor com <code>return</code>. Esse valor pode ser guardado numa variável ou usado direto numa conta ou num <code>print</code>.</p>`,
+  python:`def media(a, b):
+    return (a + b) / 2
+
+def eh_par(n):
+    return n % 2 == 0
+
+m = media(8, 6)
+print("Média:", m)
+print("10 é par?", eh_par(10))`,
+  exercicios:[{e:"Crie a função maior(a, b) que retorna o maior dos dois.", r:`def maior(a, b):
+    if a > b:
+        return a
+    return b
+
+print(maior(4, 9))`}]
+},
+recursao:{
+  texto:`<p><b>Função recursiva</b> é a que chama a si mesma. Precisa de um <b>caso base</b> (quando para) e de um <b>passo recursivo</b> (que se aproxima do caso base).</p>
+<p>Fatorial: 5! = 5 × 4 × 3 × 2 × 1 = 120, e n! = n × (n−1)!</p>`,
+  python:`def fatorial(n):
+    if n <= 1:
+        return 1
+    return n * fatorial(n - 1)
+
+print(fatorial(5))`,
+  exercicios:[{e:"Exercício 15: crie uma função recursiva soma(n) que retorna 1 + 2 + ... + n.", r:`def soma(n):
+    if n == 0:
+        return 0
+    return n + soma(n - 1)
+
+print(soma(10))   # 55`}]
+},
+defpy:{
+  texto:`<p>Em Python, funções e procedimentos são criados com <code>def</code>. Use <code>return</code> para devolver um valor; sem <code>return</code>, funciona como procedimento. Parâmetros podem ter valor padrão.</p>
+<p>A aula 86 corrige o Exercício 15 antes de começar o <code>def</code>.</p>`,
+  python:`def linha():
+    print("-" * 20)
+
+def media(a, b):
+    return (a + b) / 2
+
+def saudacao(nome="turma"):
+    print(f"Olá, {nome}!")
+
+linha()
+saudacao()
+saudacao("Ana")
+print("Média:", media(8, 6))
+linha()`,
+  exercicios:[{e:"Crie eh_par(n) que retorna True ou False, e use num for de 1 a 10.", r:`def eh_par(n):
+    return n % 2 == 0
+
+for i in range(1, 11):
+    print(i, eh_par(i))`}]
+},
+atv14:{
+  texto:`<p>Atividade prática de funções com <code>def</code>.</p>`,
+  exercicios:[
+    {e:"Crie area_retangulo(b, h) e area_circulo(r) e mostre as duas para valores lidos.", r:`def area_retangulo(b, h):
+    return b * h
+
+def area_circulo(r):
+    return 3.14159 * r ** 2
+
+print(area_retangulo(4, 5))
+print(area_circulo(2))`},
+    {e:"Crie situacao(media) que retorna \"Aprovado\", \"Recuperação\" ou \"Reprovado\".", r:`def situacao(media):
+    if media >= 7:
+        return "Aprovado"
+    elif media >= 5:
+        return "Recuperação"
+    return "Reprovado"
+
+print(situacao(6.5))`}
+  ]
+},
+vetor:{
+  texto:`<p><b>Vetor</b> é uma estrutura de dados <b>homogênea</b> (todos os elementos do mesmo tipo) e <b>unidimensional</b>. Cada elemento é acessado pelo <b>índice</b>, que começa em 0.</p>
+<p>Em Python, o vetor é feito com uma <b>lista</b>.</p>`,
+  python:`notas = []
+for i in range(4):
+    notas.append(float(input(f"Nota {i + 1}: ")))
+print("Notas:", notas)
+print("Média:", sum(notas) / len(notas))
+print("Maior:", max(notas))`,
+  entradas:"7\n8.5\n6\n9",
+  exercicios:[{e:"Leia 5 números em um vetor e mostre-os na ordem inversa.", r:`v = []
+for i in range(5):
+    v.append(int(input("Número: ")))
+for i in range(4, -1, -1):
+    print(v[i])`}]
+},
+atv15:{
+  texto:`<p>Atividade prática com vetores (listas em Python).</p>`,
+  exercicios:[
+    {e:"Leia 5 números e mostre quantos são pares.", r:`nums = [int(input("Número: ")) for _ in range(5)]
+pares = 0
+for n in nums:
+    if n % 2 == 0:
+        pares += 1
+print("Pares:", pares)`},
+    {e:"Leia 5 nomes e depois procure se um nome digitado está na lista.", r:`nomes = [input("Nome: ") for _ in range(5)]
+busca = input("Procurar: ")
+print("Encontrado" if busca in nomes else "Não encontrado")`}
+  ]
+},
+matriz:{
+  texto:`<p><b>Matriz</b> é uma estrutura homogênea <b>multidimensional</b>: tem linhas e colunas. Cada elemento é acessado por dois índices: <code>m[linha][coluna]</code>.</p>
+<p>Em Python, usamos uma lista de listas.</p>`,
+  python:`m = [[1, 2, 3],
+     [4, 5, 6],
+     [7, 8, 9]]
+for linha in m:
+    for valor in linha:
+        print(valor, end="\\t")
+    print()
+print("Centro:", m[1][1])`,
+  exercicios:[{e:"Some todos os elementos de uma matriz 3×3.", r:`m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+total = 0
+for linha in m:
+    for v in linha:
+        total += v
+print(total)   # 45`}]
+},
+atv16:{
+  texto:`<p>Atividade prática final com matrizes.</p>`,
+  exercicios:[
+    {e:"Guarde as notas de 3 alunos em 2 provas (matriz 3×2) e mostre a média de cada aluno.", r:`notas = [[7, 8], [5, 6], [9, 10]]
+for i, linha in enumerate(notas):
+    print("Aluno", i + 1, "média:", sum(linha) / 2)`},
+    {e:"Mostre a diagonal principal de uma matriz 3×3.", r:`m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+for i in range(3):
+    print(m[i][i])`}
+  ]
+}
+};
+
+// [número, tipo, título, tema, unidade, observação opcional]
+const AULAS = [
+[1,"Aula inicial","Apresentação da disciplina","apresentacao",1],
+[2,"Expositiva/Prática","Noções de lógica e raciocínio lógico","logica",1],
+[3,"Prática","Introdução à lógica de programação","logprog",1],
+[4,"Expositiva/Prática","Atividade prática","atv1",1],
+[5,"Expositiva/Prática","Correção da atividade prática","atv1",1],
+[6,"Expositiva/Prática","O que é algoritmo? Análise, construção e escopo","algoritmo",2],
+[7,"Prática","Descrição narrativa e Exercício 01","narrativa",2],
+[8,"Prática","Correção do Exercício 01 e fluxograma","fluxograma",2],
+[9,"Prática","Fluxograma","fluxograma",2],
+[10,"Expositiva","Atividade prática e correção","atv2",2],
+[11,"Expositiva/Prática","Tipos de linguagens: estruturada e orientada a objetos","linguagens",2],
+[12,"Expositiva/Prática","Python: conceitos básicos da linguagem","pybasico",2],
+[13,"Prática","Python: conceitos básicos no VSCode","pybasico",2],
+[14,"Prática","Atividade prática","atv3",2],
+[15,"Expositiva","Correção da atividade prática","atv3",2],
+[16,"Expositiva/Prática","Programa e execução: compilação e interpretação","traducao",2],
+[17,"Expositiva/Prática","Exercício 02 e correção","traducao",2],
+[18,"Prática","Métodos de tradução em Portugol e Python","portpy",2],
+[19,"Prática","Atividade prática","atv4",2],
+[20,"Expositiva","Correção da atividade prática","atv4",2],
+[21,"Prática","Variáveis e tipos primitivos","varport",3],
+[22,"Prática","Atribuição, constantes e comentários e Exercício 03","atribport",3],
+[23,"Prática","Correção do Exercício 03 e valores numéricos","numport",3],
+[24,"Prática","Valores numéricos e lógicos (bool)","logicoport",3],
+[25,"Expositiva","Atividade prática e correção","atv5",3],
+[26,"Prática","Tipos primitivos, sintaxe e atribuição (Python)","tipospy",3],
+[27,"Prática","Constantes e comentários (Python) e Exercício 04","atribpy",3],
+[28,"Prática","Correção do Exercício 04 e valores numéricos (Python)","numpy",3],
+[29,"Prática","Valores numéricos e booleanos (Python)","boolpy",3],
+[30,"Expositiva","Atividade prática e correção","atv6",3],
+[31,"Prática","Entrada e saída de dados e Exercício 05","esport",3],
+[32,"Prática","Correção do Exercício 05 e operadores aritméticos","aritport",3],
+[33,"Prática","Operadores aritméticos","aritport",3],
+[34,"Prática","Atividade prática","atv7",3],
+[35,"Expositiva","Correção da atividade prática","atv7",3],
+[36,"Prática","Entrada e saída de dados (Python) e Exercício 06","espy",3],
+[37,"Prática","Correção do Exercício 06 e operadores aritméticos (Python)","aritpy",3],
+[38,"Prática","Operadores aritméticos (Python)","aritpy",3],
+[39,"Prática","Atividade prática","atv8",3],
+[40,"Expositiva","Correção da atividade prática","atv8",3],
+[41,"Prática","Expressões lógicas e operadores not, and, or","logport",4],
+[42,"Prática","Operadores lógicos e tabela verdade","logport",4],
+[43,"Prática","Operadores relacionais","relport",4],
+[44,"Prática","Exercício 07","relport",4],
+[45,"Expositiva","Correção do Exercício 07","relport",4],
+[46,"Prática","Expressões lógicas com not, and, or (Python)","logpy",4],
+[47,"Prática","Operadores lógicos not, and, or (Python)","logpy",4],
+[48,"Prática","Operadores relacionais (Python)","relpy",4],
+[49,"Prática","Atividade prática","atv9",4],
+[50,"Expositiva","Correção da atividade prática","atv9",4],
+[51,"Prática","O que é uma estrutura de condição?","condicao",4],
+[52,"Prática","Condicional IF","seport",4],
+[53,"Prática","Exercício 08 e correção","seport",4],
+[54,"Prática","Condicional IF: mais prática","ifpy",4],
+[55,"Expositiva","Atividade prática e correção","atv10",4],
+[56,"Prática","Condição aninhada e IF-ELSE","senaoport",4],
+[57,"Prática","IF-ELSE","senaoport",4],
+[58,"Prática","Exercício 09 e correção","senaoport",4],
+[59,"Prática","IF-ELSE (Python)","ifelsepy",4],
+[60,"Expositiva","Atividade prática e correção","atv11",4],
+[61,"Prática","ELIF (Python)","elifpy",4],
+[62,"Prática","Exercício 10 e correção","elifpy",4],
+[63,"Prática","Escolha-caso com match-case","escolha",4],
+[64,"Prática","match-case: menus","escolha",4],
+[65,"Expositiva","Exercício 11 e correção","escolha",4],
+[66,"Prática","O que é estrutura de repetição? FOR","paraport",5],
+[67,"Prática","FOR com range","paraport",5],
+[68,"Prática","Exercício 12 e correção","paraport",5],
+[69,"Prática","FOR (Python)","forpy",5],
+[70,"Expositiva","Atividade prática e correção","atv12",5],
+[71,"Prática","WHILE","enqport",5],
+[72,"Prática","WHILE: repetir até acertar","enqport",5],
+[73,"Prática","Exercício 13 e correção","enqport",5],
+[74,"Prática","WHILE (Python)","whilepy",5],
+[75,"Expositiva","Atividade prática e correção","atv13",5],
+[76,"Prática","O que são subprogramas? Variáveis locais e globais","subprog",6],
+[77,"Prática","Procedimentos com def","proc",6],
+[78,"Prática","Procedimentos com def","proc",6],
+[79,"Prática","Exercício 14","proc",6],
+[80,"Expositiva","Correção do Exercício 14","proc",6],
+[81,"Prática","Funções com return","func",6],
+[82,"Prática","Funções com return","func",6],
+[83,"Prática","Funções recursivas","recursao",6],
+[84,"Prática","Funções recursivas","recursao",6],
+[85,"Expositiva","Exercício 15","recursao",6],
+[86,"Prática","Correção do Exercício 15 e funções com DEF (Python)","defpy",6],
+[87,"Prática","Funções com DEF (Python)","defpy",6],
+[88,"Prática","Funções com DEF (Python)","defpy",6],
+[89,"Prática","Atividade prática","atv14",6],
+[90,"Expositiva","Correção da atividade prática","atv14",6],
+[91,"Prática","Estrutura homogênea unidimensional: vetores","vetor",7],
+[92,"Prática","Vetores (listas)","vetor",7],
+[93,"Prática","Vetores (listas)","vetor",7],
+[94,"Prática","Atividade prática","atv15",7],
+[95,"Expositiva","Correção da atividade prática","atv15",7],
+[96,"Prática","Estrutura homogênea multidimensional: matrizes","matriz",7],
+[97,"Prática","Matrizes (listas de listas)","matriz",7],
+[98,"Prática","Matrizes (listas de listas)","matriz",7],
+[99,"Prática","Atividade prática","atv16",7],
+[100,"Expositiva","Correção da atividade prática","atv16",7]
+];
+</script>
+<!-- ======================= FIM DOS DADOS DAS AULAS ======================= -->
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const UN = Object.fromEntries(UNIDADES.map(u => [u.id, u]));
+const aulas = AULAS.map(a => ({n:a[0], tipo:a[1], titulo:a[2], tema:a[3], un:a[4], obs:a[5] || "", sem:Math.ceil(a[0] / 5)}));
+const CHAVE = "logica-python-registro-v1";
+let reg = {};
+try { reg = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { reg = {}; }
+const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(reg)); } catch (e) {} };
+const R = n => reg[n] || (reg[n] = {});
+let atual = 1;
+
+const KW_PY = "def|return|if|elif|else|for|while|in|not|and|or|True|False|None|import|from|class|break|continue|match|case|pass|lambda";
+const KW_PT = "programa|funcao|inicio|se|senao|enquanto|para|faca|escolha|caso|contrario|pare|retorne|const|inteiro|real|caracter|cadeia|logico|vazio|verdadeiro|falso|e|ou|nao";
+const FN = "print|input|int|float|str|range|len|type|round|sum|max|min|enumerate|escreva|leia|limpa";
+function cor(code, ling) {
+  const kw = ling === "py" ? KW_PY : KW_PT;
+  const com = ling === "py" ? "#.*$" : "\\/\\/.*$|\\/\\*[\\s\\S]*?\\*\\/";
+  const re = new RegExp("(" + com + ")|(\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*')|\\b(\\d+(?:\\.\\d+)?)\\b|\\b(" + kw + ")\\b|\\b(" + FN + ")\\b(?=\\s*\\()", "gm");
+  let out = "", i = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(i, m.index));
+    const cls = m[1] ? "c" : m[2] ? "s" : m[3] ? "d" : m[4] ? "k" : "f";
+    out += '<span class="' + cls + '">' + esc(m[0]) + "</span>";
+    i = re.lastIndex;
+  }
+  return out + esc(code.slice(i));
+}
+
+function stats() {
+  const feitas = aulas.filter(a => reg[a.n]?.feita).length;
+  const prox = aulas.find(a => !reg[a.n]?.feita);
+  $("stats").innerHTML =
+    `<div><b>${feitas}/100</b>aulas dadas</div>` +
+    `<div><b>${Math.round(feitas)}%</b>da carga horária</div>` +
+    `<div><b>${prox ? "Aula " + prox.n : "Fim"}</b>${prox ? "próxima, semana " + prox.sem : "curso concluído"}</div>`;
+}
+
+function grade() {
+  let h = "";
+  for (let s = 1; s <= 20; s++) {
+    h += `<div class="wk"><span>${s}</span>`;
+    for (const a of aulas.filter(x => x.sem === s)) {
+      h += `<button class="cell${reg[a.n]?.feita ? " feita" : ""}${a.n === atual ? " atual" : ""}" style="--c:${UN[a.un].cor}" data-n="${a.n}" title="Aula ${a.n}: ${esc(a.titulo)}" aria-label="Aula ${a.n}: ${esc(a.titulo)}"></button>`;
+    }
+    h += "</div>";
+  }
+  $("grade").innerHTML = h;
+}
+
+function lista() {
+  const q = $("busca").value.trim().toLowerCase();
+  const f = +$("filtro").value;
+  const vis = aulas.filter(a => {
+    if (f && a.un !== f) return false;
+    if (!q) return true;
+    const t = TEMAS[a.tema] || {};
+    return (a.n + " " + a.titulo + " " + a.tipo + " " + (t.texto || "") + " " + (t.python || "") + " " + (t.portugol || "")).toLowerCase().includes(q);
+  });
+  if (!vis.length) { $("lista").innerHTML = `<div class="vazio">Nenhuma aula encontrada para essa busca.</div>`; return; }
+  let h = "", sem = 0;
+  for (const a of vis) {
+    if (a.sem !== sem) { sem = a.sem; h += `<h3>Semana ${sem}</h3>`; }
+    h += `<button class="item${a.n === atual ? " sel" : ""}" style="--c:${UN[a.un].cor}" data-n="${a.n}"><span class="n">${a.n}</span><span>${esc(a.titulo)}</span><span class="ok${reg[a.n]?.feita ? " f" : ""}" aria-label="${reg[a.n]?.feita ? "dada" : "não dada"}"></span></button>`;
+  }
+  $("lista").innerHTML = h;
+}
+
+function blocoCodigo(code, ling, entradas) {
+  const nome = ling === "py" ? "Python" : "Portugol";
+  const run = ling === "py" ? `<button class="run" data-acao="rodar">Executar no laboratório</button>` : "";
+  return `<div class="codigo" data-ling="${ling}"><div class="bar"><span>${nome}</span><div><button data-acao="copiar">Copiar</button>${run}</div></div><pre data-entradas="${esc(entradas || "")}">${cor(code, ling)}</pre></div>`;
+}
+const pareceCodigo = s => /\n|print\(|escreva|leia\(/.test(s);
+
+function abrir(n, rolar) {
+  const a = aulas.find(x => x.n === n) || aulas[0];
+  atual = a.n;
+  const t = TEMAS[a.tema] || {texto:"<p>Conteúdo ainda não cadastrado para esta aula.</p>"};
+  const u = UN[a.un];
+  const r = reg[a.n] || {};
+  const ant = aulas.find(x => x.n === a.n - 1), prox = aulas.find(x => x.n === a.n + 1);
+  let h = `<div class="cab" style="--c:${u.cor}"><span class="tag">Unidade ${u.id}: ${esc(u.nome)}</span><span>Semana ${a.sem}</span><span>${esc(a.tipo)} · 50 min</span></div>`;
+  h += `<h2>Aula ${a.n}: ${esc(a.titulo)}</h2>`;
+  if (a.obs) h += `<p class="ex" style="--c:${u.cor}"><b>Observação</b>${esc(a.obs)}</p>`;
+  h += `<div class="texto">${t.texto || ""}</div>`;
+  if (t.portugol) h += `<h4>Em Portugol</h4>` + blocoCodigo(t.portugol, "pt");
+  if (t.python) h += `<h4>Em Python</h4>` + blocoCodigo(t.python, "py", t.entradas);
+  if (t.exercicios?.length) {
+    h += `<h4>Exercícios</h4>`;
+    t.exercicios.forEach((x, i) => {
+      const resp = pareceCodigo(x.r) ? blocoCodigo(x.r, /escreva|leia|inteiro|real |cadeia|funcao|senao|para \(|enquanto|escolha/.test(x.r) ? "pt" : "py") : `<p>${esc(x.r)}</p>`;
+      h += `<div class="ex" style="--c:${u.cor}"><b>${i + 1}.</b>${esc(x.e)}<details><summary>Mostrar resposta</summary>${resp}</details></div>`;
+    });
+  }
+  h += `<div class="reg">
+    <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="feita" ${r.feita ? "checked" : ""}> Aula dada</label>
+    <label for="data">Data</label><input type="date" id="data" value="${esc(r.data || "")}">
+    <label for="nota" style="align-self:start;padding-top:8px">Anotações</label><textarea id="nota" placeholder="O que foi visto, dúvidas da turma, o que ficou para a próxima aula">${esc(r.nota || "")}</textarea>
+  </div>
+  <div class="acoes">${ant ? `<button class="btn" data-n="${ant.n}">← Aula ${ant.n}</button>` : ""}${prox ? `<button class="btn pri" data-n="${prox.n}">Aula ${prox.n} →</button>` : ""}</div>`;
+  $("aula").innerHTML = h;
+  if (location.hash !== "#aula-" + a.n) { try { history.replaceState(null, "", "#aula-" + a.n); } catch (e) {} }
+  grade(); lista();
+  const sel = $("lista").querySelector(".item.sel");
+  if (sel) { const L = $("lista"); L.scrollTop = sel.offsetTop - L.clientHeight / 2; }
+  if (rolar) $("aula").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
+}
+
+async function copiar(txt, el) {
+  try { await navigator.clipboard.writeText(txt); el.textContent = "Copiado!"; }
+  catch (e) { el.textContent = "Não foi possível copiar"; }
+  setTimeout(() => { el.textContent = el.dataset.rotulo || "Copiar"; }, 1600);
+}
+
+$("filtro").innerHTML = `<option value="0">Todas as unidades</option>` + UNIDADES.map(u => `<option value="${u.id}">Unidade ${u.id}: ${esc(u.nome)}</option>`).join("");
+$("legenda").innerHTML = UNIDADES.map(u => `<span style="--c:${u.cor}"><i></i>${esc(u.nome)}</span>`).join("");
+$("busca").addEventListener("input", lista);
+$("filtro").addEventListener("change", lista);
+$("grade").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) abrir(+b.dataset.n, true); });
+$("lista").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) abrir(+b.dataset.n, innerWidth < 900); });
+$("aula").addEventListener("click", e => {
+  const nav = e.target.closest("button[data-n]");
+  if (nav) { abrir(+nav.dataset.n, true); return; }
+  const b = e.target.closest("button[data-acao]");
+  if (!b) return;
+  const box = b.closest(".codigo"), pre = box.querySelector("pre");
+  if (b.dataset.acao === "copiar") copiar(pre.textContent, b);
+  if (b.dataset.acao === "rodar") {
+    $("editor").value = pre.textContent;
+    $("entradas").value = pre.dataset.entradas || "";
+    $("laboratorio").scrollIntoView({behavior:"smooth"});
+    executar();
+  }
+});
+$("aula").addEventListener("change", e => {
+  const r = R(atual);
+  if (e.target.id === "feita") { r.feita = e.target.checked; if (r.feita && !r.data) { const d = new Date(); r.data = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); $("data").value = r.data; } salvar(); stats(); grade(); lista(); }
+  if (e.target.id === "data") { r.data = e.target.value; salvar(); }
+});
+$("aula").addEventListener("input", e => { if (e.target.id === "nota") { R(atual).nota = e.target.value; salvar(); } });
+addEventListener("hashchange", () => { const m = location.hash.match(/^#aula-(\d+)$/); if (m && +m[1] !== atual) abrir(+m[1]); });
+
+$("projetar").addEventListener("click", e => { const on = document.body.classList.toggle("projetar"); e.target.classList.toggle("on", on); });
+$("copiarReg").addEventListener("click", e => {
+  const linhas = aulas.filter(a => reg[a.n] && (reg[a.n].feita || reg[a.n].data || reg[a.n].nota))
+    .map(a => `Aula ${a.n} (${reg[a.n].feita ? "dada" : "pendente"}${reg[a.n].data ? ", " + reg[a.n].data.split("-").reverse().join("/") : ""}): ${a.titulo}${reg[a.n].nota ? "\n  " + reg[a.n].nota.replace(/\n/g, "\n  ") : ""}`);
+  e.target.dataset.rotulo = "Copiar registro das aulas";
+  copiar(linhas.length ? linhas.join("\n") : "Nenhuma aula registrada ainda.", e.target);
+});
+
+// Laboratório Python (Pyodide carregado só quando necessário)
+const ed = $("editor");
+ed.value = TEMAS.espy.python; $("entradas").value = TEMAS.espy.entradas;
+ed.addEventListener("keydown", e => {
+  if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); const s = ed.selectionStart; ed.setRangeText("    ", s, ed.selectionEnd, "end"); }
+});
+let py = null, carregando = null;
+function carregarPy() {
+  if (py) return Promise.resolve(py);
+  if (carregando) return carregando;
+  $("status").textContent = "Carregando o Python…";
+  carregando = new Promise((ok, falha) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+    s.onload = async () => { try { py = await loadPyodide(); ok(py); } catch (err) { falha(err); } };
+    s.onerror = () => falha(new Error("Sem conexão para carregar o Python."));
+    document.head.appendChild(s);
+  });
+  carregando.catch(() => { carregando = null; });
+  return carregando;
+}
+async function executar() {
+  const out = $("saida");
+  out.classList.remove("err");
+  $("rodar").disabled = true;
+  try {
+    const p = await carregarPy();
+    $("status").textContent = "Executando…";
+    let texto = "";
+    p.setStdout({batched: s => { texto += s + "\n"; }});
+    p.setStderr({batched: s => { texto += s + "\n"; }});
+    p.globals.set("_ENTRADAS", p.toPy($("entradas").value.split("\n")));
+    p.runPython(`import builtins
+_it = iter(_ENTRADAS)
+def _input(msg=""):
+    v = next(_it, None)
+    if v is None:
+        raise EOFError("Faltou entrada: escreva mais valores no campo Entradas")
+    print(str(msg) + v)
+    return v
+builtins.input = _input`);
+    try { await p.runPythonAsync(ed.value); }
+    catch (err) {
+      const linhas = String(err.message).trim().split("\n");
+      const ln = linhas.filter(l => /File "<exec>", line \d+/.test(l)).pop();
+      texto += "\n" + (ln ? "Erro na " + ln.match(/line \d+/)[0].replace("line", "linha") + ": " : "Erro: ") + linhas[linhas.length - 1];
+      out.classList.add("err");
+    }
+    out.textContent = texto || "(o programa não mostrou nada)";
+    $("status").textContent = "Pronto.";
+  } catch (err) {
+    out.textContent = err.message; out.classList.add("err"); $("status").textContent = "";
+  }
+  $("rodar").disabled = false;
+}
+$("rodar").addEventListener("click", executar);
+$("limpar").addEventListener("click", () => { $("saida").textContent = ""; $("saida").classList.remove("err"); });
+$("copiarEd").addEventListener("click", e => { e.target.dataset.rotulo = "Copiar código"; copiar(ed.value, e.target); });
+
+const m = location.hash.match(/^#aula-(\d+)$/);
+const inicial = m ? +m[1] : (aulas.find(a => !reg[a.n]?.feita) || aulas[0]).n;
+stats();
+abrir(inicial);
+}
+</script>
+</body>
+</html>
