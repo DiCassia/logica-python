@@ -4,154 +4,230 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lógica de Programação com Python</title>
-<meta name="claude:search" content="Aplicativo de sala de aula para a disciplina de Lógica de Programação com Python no VSCode, com 100 aulas em 20 semanas. O professor escolhe a aula numa grade colorida por unidade, vê explicação, exemplos em Portugol e Python, exercícios com resposta, marca aulas dadas e anota observações. Inclui um editor que executa Python no navegador. Parece um caderno de plano de aulas com cara de editor de código.">
+<meta name="claude:search" content="Aplicativo de aulas de Lógica de Programação com Python em estilo mangá, para estudantes de 15 a 18 anos. As 100 aulas viram episódios em 7 capítulos, com explicação em quadrinhos, código em Portugol e Python, missões com resposta, pontos de experiência, níveis e conquistas. Tem um mascote original e um dojo que executa Python no navegador. Parece uma revista de mangá com barra de XP de jogo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Fira+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Fira+Code:wght@400;600&family=Nunito:wght@400;700;900&display=swap">
 <style>
-/* VOICE everyday, learning: clear, friendly, made for a projector in class
-   IDEA a lesson planner that behaves like a code editor: explorer on the left, open file on the right
-   PICTURE the 100-lesson grid (20 weeks x 5 lessons), coloured by unit, filled as lessons are given
-   COLOUR Python blue ground for the top band, Python yellow accent, editor charcoal for code
-   TYPE Fira Sans 800 for titles + Fira Sans text, Fira Code for code
-   LAYOUT top band: title + grid; below: lesson list | lesson panel; phone stacks title, grid, list, panel */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#14202b,#e8eef4);--muted:light-dark(#566574,#9fb0c0);--line:light-dark(#dbe3ea,#26323f);--panel:light-dark(#f3f6f9,#16212c);--blue:#1f4f7a;--blue2:#306998;--yel:#ffd43b;--code:#1e1e1e;--codeink:#d4d4d4}
+/* VOICE occasion for teens: loud, playful, but the lessons stay readable
+   IDEA a weekly manga magazine: chapters, episodes, comic panels, speech bubbles, sound effects
+   PICTURE an original mascot (Pyko) in a halftone panel talking about the current episode, with XP bar and level
+   COLOUR paper white + ink black, hot pink, electric cyan, manga yellow; halftone dots
+   TYPE Bangers for titles and sound effects + Nunito text + Fira Code for code
+   LAYOUT hero panel (mascot + level) / chapter covers row / episode grid; then episode list | episode panels; dojo; phone stacks */
+:root{color-scheme:light dark;--paper:light-dark(#fffdf7,#14121a);--ink:light-dark(#111,#f4f1ff);--muted:light-dark(#4b4b58,#b9b4cc);--panel:light-dark(#ffffff,#1e1b27);--line:light-dark(#111,#f4f1ff);--dot:light-dark(#11111118,#ffffff14);--pink:#ff2e88;--cyan:#00c2ff;--yel:#ffe14d;--code:#1b1726;--codeink:#e6e1f5}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
-.top{background:var(--blue);color:#fff}
-.top .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
-h1{font-weight:800;font-size:clamp(32px,4.2vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
-.top p{margin:0 0 16px;color:#d6e4f0;max-width:44ch}
-.stats{display:flex;flex-wrap:wrap;gap:10px 24px;margin:18px 0 0}
-.stats div{font-size:14px;color:#cfe0ee}
-.stats b{display:block;font-size:30px;line-height:1.1;color:var(--yel);font-variant-numeric:tabular-nums}
-.grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px}
-.wk{display:grid;gap:4px}
-.wk span{font-size:13px;color:#a9c3da;text-align:center}
-.cell{aspect-ratio:1;border-radius:4px;border:2px solid var(--c);background:transparent;cursor:pointer;padding:0;position:relative;transition:transform .15s}
-.cell.feita{background:var(--c)}
-.cell.atual{outline:3px solid #fff;outline-offset:1px}
-.cell:hover,.cell:focus-visible{transform:scale(1.15);outline:3px solid var(--yel);outline-offset:1px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:14px;color:#d6e4f0}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
-.hint{font-size:13px;color:#a9c3da;margin-top:8px}
-main{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:clamp(16px,3vw,36px)}
+body{margin:0;background:var(--paper);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:10px 10px;color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.pnl{background:var(--panel);border:3px solid var(--line);border-radius:6px;box-shadow:6px 6px 0 var(--line)}
+.bang{font-family:Bangers,Impact,sans-serif;letter-spacing:.03em;font-weight:400}
+h1{font-family:Bangers,Impact,sans-serif;font-weight:400;letter-spacing:.03em;font-size:clamp(40px,5.4vw,68px);line-height:.98;margin:0 0 8px;text-wrap:balance}
+h1 span{color:var(--pink);-webkit-text-stroke:2px var(--line);paint-order:stroke fill}
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px;align-items:stretch}
+.cena{position:relative;overflow:hidden;min-height:330px;background:linear-gradient(160deg,var(--cyan),#7b5cff 70%,var(--pink));padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,240px);gap:12px;align-items:end}
+.cena::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 75% 60%,#ffffff22 0 6deg,transparent 6deg 14deg);pointer-events:none}
+.cena>*{position:relative}
+.sub{color:#fff;font-weight:700;margin:0 0 14px;max-width:40ch;text-shadow:0 2px 0 #0006}
+.balao{position:relative;background:#fff;color:#111;border:3px solid #111;border-radius:22px;padding:14px 16px;font-weight:700;font-size:16px;line-height:1.4;align-self:start}
+.balao::after{content:"";position:absolute;right:-18px;bottom:22px;border:14px solid transparent;border-left:20px solid #111}
+.balao::before{content:"";position:absolute;right:-11px;bottom:25px;border:11px solid transparent;border-left:15px solid #fff;z-index:1}
+.balao b{color:var(--pink)}
+.mascote svg{width:100%;height:auto;display:block;filter:drop-shadow(4px 4px 0 #111)}
+.mascote.pula svg{animation:pula .6s ease}
+@keyframes pula{30%{transform:translateY(-22px) rotate(-6deg)}60%{transform:translateY(0) rotate(3deg)}}
+.nivel{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.nivel .lv{display:flex;align-items:center;gap:14px}
+.nivel .num{font:400 52px/1 Bangers,Impact,sans-serif;background:var(--yel);color:#111;border:3px solid var(--line);border-radius:50%;width:84px;height:84px;display:grid;place-items:center;flex:none;transform:rotate(-6deg)}
+.nivel .rank{font:400 26px/1.05 Bangers,Impact,sans-serif;letter-spacing:.03em}
+.nivel small{color:var(--muted);font-size:14px;display:block}
+.xp{height:22px;border:3px solid var(--line);border-radius:99px;overflow:hidden;background:var(--paper)}
+.xp i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--pink) 0 10px,#ff5aa3 10px 20px);transition:width .5s}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.kpis div{border:2px solid var(--line);border-radius:6px;padding:6px 4px;font-size:13px;font-weight:700}
+.kpis b{display:block;font:400 28px/1.1 Bangers,Impact,sans-serif;color:var(--pink)}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.badge{font-size:13px;font-weight:900;border:2px solid var(--line);border-radius:99px;padding:3px 10px;background:var(--paper);color:var(--muted);opacity:.55}
+.badge.on{background:var(--yel);color:#111;opacity:1}
+h2.sec{font:400 clamp(30px,3.4vw,42px)/1 Bangers,Impact,sans-serif;letter-spacing:.03em;margin:0 0 14px}
+.caps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.cap{position:relative;text-align:left;cursor:pointer;padding:10px 10px 12px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;background:var(--c);color:#111;border:3px solid var(--line);border-radius:6px;box-shadow:4px 4px 0 var(--line);font:inherit;transition:transform .15s}
+.cap:hover,.cap:focus-visible{transform:translate(-2px,-2px) rotate(-1deg);box-shadow:6px 6px 0 var(--line)}
+.cap.sel{outline:4px solid var(--pink);outline-offset:2px}
+.cap .vol{font:400 15px Bangers,Impact,sans-serif;letter-spacing:.06em;background:#111;color:#fff;align-self:flex-start;padding:1px 8px;border-radius:3px}
+.cap .t{font:400 21px/1.02 Bangers,Impact,sans-serif;letter-spacing:.02em;margin:8px 0}
+.cap .pg{display:block;height:10px;border:2px solid #111;border-radius:99px;background:#fff;overflow:hidden}
+.cap .pg i{display:block;height:100%;background:#111}
+.cap .pc{display:block;font-size:13px;font-weight:900;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px;padding:12px}
+.wk{display:grid;gap:5px}
+.wk span{font:400 14px Bangers,Impact,sans-serif;text-align:center;color:var(--muted)}
+.cell{aspect-ratio:1;border:2.5px solid var(--line);border-radius:3px;background:var(--paper);cursor:pointer;padding:0;transition:transform .12s;position:relative}
+.cell::after{content:"";position:absolute;inset:2px;background:var(--c);opacity:.35;border-radius:1px}
+.cell.feita::after{opacity:1}
+.cell.atual{outline:3px solid var(--pink);outline-offset:2px}
+.cell:hover,.cell:focus-visible{transform:scale(1.18) rotate(-4deg);z-index:1}
+.hint{font-size:14px;color:var(--muted);margin:8px 2px 0}
+main{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:clamp(16px,3vw,32px)}
 aside{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);display:flex;flex-direction:column;gap:10px}
-.busca{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.busca:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
-select{font:inherit;font-size:16px;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
-.lista{overflow-y:auto;flex:1 1 auto;min-height:0;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.lista h3{font-size:13px;font-weight:600;color:var(--muted);margin:0;padding:10px 12px 4px;position:sticky;top:0;background:var(--panel)}
-.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;font-size:15px;padding:8px 12px;cursor:pointer;min-height:44px;border-left:4px solid transparent}
-.item:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}
-.item.sel{background:color-mix(in srgb,var(--c) 24%,transparent);border-left-color:var(--c)}
-.item .n{font:600 13px "Fira Code",monospace;color:var(--muted);width:2.4em;white-space:nowrap}
-.item .ok{width:18px;height:18px;border-radius:50%;border:2px solid var(--c)}
-.item .ok.f{background:var(--c)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:3px solid var(--line);border-radius:6px;padding:9px 12px;width:100%}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.lista{overflow-y:auto;flex:1 1 auto;min-height:0}
+.lista h3{font:400 18px Bangers,Impact,sans-serif;letter-spacing:.04em;margin:0;padding:8px 12px 2px;position:sticky;top:0;background:var(--panel);z-index:1}
+.item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px dashed color-mix(in srgb,var(--line) 30%,transparent);background:none;color:inherit;font:inherit;font-size:15px;padding:8px 12px;cursor:pointer;min-height:44px}
+.item:hover{background:color-mix(in srgb,var(--c) 25%,transparent)}
+.item.sel{background:var(--c);color:#111;font-weight:700}
+.item .n{font:400 18px Bangers,Impact,sans-serif;width:2.2em}
+.item .ok{font-size:15px;font-weight:900}
 .vazio{padding:16px;color:var(--muted)}
-.aula{min-height:60vh}
-.cab{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;color:var(--muted);font-size:14px;margin-bottom:6px}
-.tag{display:inline-block;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 26%,transparent);color:var(--ink);font-weight:600}
-h2{font-weight:800;font-size:clamp(28px,3.2vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
-h4{font-size:19px;margin:28px 0 8px}
-.texto p{margin:0 0 12px;max-width:70ch}
-.texto ul{margin:0 0 12px;padding-left:22px;max-width:70ch}
+.ep{display:grid;gap:18px;align-content:start}
+.capa{position:relative;overflow:hidden;padding:20px 22px;background:var(--c);color:#111}
+.capa::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#0000002a 1.6px,transparent 1.7px);background-size:9px 9px;pointer-events:none}
+.capa>*{position:relative;z-index:1}
+.capa .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;font-weight:900}
+.capa .meta span{background:#fff;border:2px solid #111;border-radius:99px;padding:2px 10px}
+.capa h2{font:400 clamp(32px,4vw,50px)/1 Bangers,Impact,sans-serif;letter-spacing:.03em;margin:12px 0 0;text-wrap:balance}
+.capa .epn{position:absolute;right:14px;top:6px;font:400 clamp(60px,9vw,110px)/1 Bangers,Impact,sans-serif;color:#fff;-webkit-text-stroke:3px #111;opacity:.9;z-index:0}
+.texto{padding:18px 22px}
+.texto p,.texto ul{margin:0 0 12px;max-width:72ch}
+.texto ul{padding-left:22px}
 .texto li{margin-bottom:4px}
-.acoes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
-.btn{font:600 15px "Fira Sans",sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.btn:hover{border-color:var(--blue2)}
-.btn.pri{background:var(--yel);border-color:var(--yel);color:#1b1b1b}
-.btn.on{background:var(--blue2);border-color:var(--blue2);color:#fff}
-.codigo{background:var(--code);color:var(--codeink);border-radius:10px;margin:8px 0 6px;overflow:hidden}
-.codigo .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px 6px 14px;background:#2d2d2d;font-size:13px;color:#bdbdbd}
+h4{font:400 26px/1 Bangers,Impact,sans-serif;letter-spacing:.04em;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+h4 em{font-style:normal;font-size:15px;background:var(--yel);color:#111;border:2px solid var(--line);border-radius:4px;padding:1px 8px;transform:rotate(-3deg)}
+.codigo{background:var(--code);color:var(--codeink);border:3px solid var(--line);border-radius:6px;box-shadow:6px 6px 0 var(--line);overflow:hidden}
+.codigo .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px 6px 14px;background:#2a2440;font-weight:900;font-size:14px}
 .codigo .bar div{display:flex;gap:6px}
-.codigo .bar button{font:600 13px "Fira Sans",sans-serif;min-height:34px;padding:4px 12px;border-radius:6px;border:1px solid #555;background:#3a3a3a;color:#eee;cursor:pointer}
-.codigo .bar button.run{background:var(--yel);color:#1b1b1b;border-color:var(--yel)}
+.codigo .bar button{font:900 14px Nunito,sans-serif;min-height:36px;padding:4px 12px;border-radius:6px;border:2px solid #000;background:#fff;color:#111;cursor:pointer}
+.codigo .bar button.run{background:var(--yel)}
 pre{margin:0;padding:14px;overflow-x:auto;font:15px/1.55 "Fira Code",monospace;tab-size:4}
-.k{color:#569cd6}.s{color:#ce9178}.c{color:#6a9955}.d{color:#b5cea8}.f{color:#dcdcaa}
+.k{color:#ff7ab8}.s{color:#ffd479}.c{color:#8a86a3;font-style:italic}.d{color:#7fe3ff}.f{color:#9dff9d}
 table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 12px}
-th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
-th{font-weight:600;color:var(--muted)}
-td code,p code,li code{font:14px "Fira Code",monospace;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+th,td{border:2px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--yel);color:#111}
+td code,p code,li code{font:14px "Fira Code",monospace;background:color-mix(in srgb,var(--cyan) 20%,transparent);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 .tw{overflow-x:auto}
-.ex{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:12px 16px;margin:10px 0;background:var(--panel)}
-.ex b{display:block;margin-bottom:4px}
-details{margin-top:8px}
-summary{cursor:pointer;font-weight:600;color:var(--blue2);min-height:32px}
-:root[data-theme=dark] summary{color:#8cc4f0}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) summary{color:#8cc4f0}}
-.reg{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;border-top:1px solid var(--line);margin-top:28px;padding-top:18px}
-.reg label{font-weight:600;font-size:15px}
-.reg input[type=date]{font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);justify-self:start}
-.reg textarea,.lab textarea{font:16px/1.5 "Fira Sans",sans-serif;width:100%;min-height:80px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
-.chk{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;min-height:44px}
-.chk input{width:22px;height:22px;accent-color:var(--blue2)}
-.lab{max-width:1240px;margin:0 auto}
-.lab h2{margin-bottom:6px}
-.lab .sub{color:var(--muted);margin:0 0 14px;max-width:70ch}
-.lab .cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
-.lab .ed{font:15px/1.55 "Fira Code",monospace;background:var(--code);color:var(--codeink);border-radius:10px;border:0;min-height:300px;padding:14px;tab-size:4}
-.lab .out{background:#0c0c0c;color:#e6e6e6;font:15px/1.5 "Fira Code",monospace;border-radius:10px;padding:14px;min-height:180px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
-.lab .out.err{color:#ff9e8a}
-.lab label{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
-.status{font-size:14px;color:var(--muted);align-self:center}
-.rodape{max-width:1240px;margin:0 auto;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
-.projetar{font-size:19px}
-.projetar pre,.projetar .lab .ed,.projetar .lab .out{font-size:19px}
-.projetar h2{font-size:clamp(34px,4vw,52px)}
-@media(max-width:900px){.top .in{grid-template-columns:minmax(0,1fr)}main{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}.lista{max-height:340px}.lab .cols{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.grid{grid-template-columns:repeat(10,minmax(0,1fr))}.reg{grid-template-columns:minmax(0,1fr)}table{font-size:14px}th,td{padding:6px 4px}}
-@media(prefers-reduced-motion:reduce){.cell{transition:none}}
+.missao{padding:14px 18px;border-left-width:10px;border-left-color:var(--c)}
+.missao .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.missao .tag{font:400 18px Bangers,Impact,sans-serif;letter-spacing:.05em;color:var(--pink);white-space:nowrap}
+.missao p{margin:4px 0 8px}
+.missao details{margin:6px 0}
+summary{cursor:pointer;font-weight:900;min-height:32px;color:var(--pink)}
+.missao .codigo{box-shadow:none;margin-top:6px}
+.btn{font:900 16px Nunito,sans-serif;min-height:44px;padding:8px 18px;border-radius:6px;border:3px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--line);transition:transform .1s}
+.btn:hover{transform:translate(-1px,-1px)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.btn.pri{background:var(--pink);color:#fff}
+.btn.yel{background:var(--yel);color:#111}
+.btn.ok{background:#2ee59d;color:#111}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.reg{padding:16px 20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center}
+.reg label{font-weight:900}
+.reg input[type=date]{justify-self:start;width:auto}
+.reg textarea{min-height:80px;resize:vertical}
+.fecha{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.dojo{background:#111;color:#fff;background-image:radial-gradient(#ffffff14 1.2px,transparent 1.3px);background-size:10px 10px}
+.dojo h2.sec{color:var(--yel)}
+.dojo .sub2{color:#d9d4ee;margin:0 0 14px;max-width:72ch}
+.dojo .cols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px}
+.dojo label{display:block;font:400 20px Bangers,Impact,sans-serif;letter-spacing:.05em;margin:0 0 6px;color:var(--cyan)}
+.dojo .ed{font:15px/1.55 "Fira Code",monospace;background:var(--code);color:var(--codeink);border:3px solid #fff;min-height:300px;tab-size:4;resize:vertical}
+.dojo #entradas{font-family:"Fira Code",monospace;background:#1b1726;color:#fff;border-color:#fff;min-height:90px}
+.dojo .out{background:#000;color:#9dff9d;font:15px/1.5 "Fira Code",monospace;border:3px solid #fff;border-radius:6px;padding:14px;min-height:170px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.dojo .out.err{color:#ff8fa3}
+.dojo .btn{border-color:#fff;box-shadow:3px 3px 0 #fff}
+.dojo .btn:not(.yel){background:#111;color:#fff}
+.status{font-size:14px;color:inherit;opacity:.8}
+.rodape{color:var(--muted);font-size:14px}
+.rodape p{max-width:80ch}
+.sfx{position:fixed;left:50%;top:42%;z-index:50;pointer-events:none;font:400 clamp(60px,12vw,140px)/1 Bangers,Impact,sans-serif;color:var(--yel);-webkit-text-stroke:4px #111;paint-order:stroke fill;text-shadow:8px 8px 0 var(--pink);transform:translate(-50%,-50%) rotate(-8deg) scale(0);animation:sfx 1.1s ease forwards;white-space:nowrap}
+@keyframes sfx{20%{transform:translate(-50%,-50%) rotate(-8deg) scale(1.15)}35%{transform:translate(-50%,-50%) rotate(-5deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) rotate(-5deg) scale(1)}}
+.toast{position:fixed;right:16px;bottom:16px;z-index:60;max-width:320px;padding:12px 16px;background:var(--yel);color:#111;border:3px solid #111;border-radius:6px;box-shadow:5px 5px 0 #111;font-weight:900;animation:entra .3s ease}
+@keyframes entra{from{transform:translateY(30px);opacity:0}}
+.projetar{font-size:20px}
+.projetar pre,.projetar .dojo .ed,.projetar .dojo .out{font-size:19px}
+@media(max-width:1000px){.caps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}main{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}.lista{max-height:320px}.dojo .cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cena{grid-template-columns:minmax(0,1fr) 120px;min-height:0;padding:16px}.caps{grid-template-columns:repeat(2,minmax(0,1fr))}.cap{min-height:120px}.grid{grid-template-columns:repeat(10,minmax(0,1fr));padding:8px}.reg{grid-template-columns:minmax(0,1fr)}table{font-size:14px}th,td{padding:5px 6px}.balao::after,.balao::before{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<header class="band top">
-  <div class="in">
-    <div>
-      <h1>Lógica de Programação com Python</h1>
-      <p>100 aulas de 50 minutos em 20 semanas, do raciocínio lógico às matrizes, com Portugol e Python no VSCode.</p>
-      <div class="stats" id="stats"></div>
+<header class="band">
+  <div class="wrap hero">
+    <div class="pnl cena">
+      <div>
+        <h1>Lógica de <span>Programação</span> com Python</h1>
+        <p class="sub">100 episódios, 7 capítulos. Do primeiro raciocínio lógico até matrizes, em Portugol e Python no VSCode.</p>
+        <div class="balao" id="fala"></div>
+      </div>
+      <div class="mascote" id="mascote" aria-hidden="true">
+        <svg viewBox="0 0 200 240">
+          <ellipse cx="100" cy="232" rx="60" ry="7" fill="#0005"/>
+          <path d="M60 150 Q100 130 140 150 L150 215 Q100 230 50 215 Z" fill="#111"/>
+          <path d="M70 160 Q100 148 130 160 L134 205 Q100 214 66 205 Z" fill="#00c2ff"/>
+          <text x="100" y="196" text-anchor="middle" font-family="Fira Code,monospace" font-weight="600" font-size="22" fill="#111">&gt;_</text>
+          <path d="M40 70 L28 18 L72 46 Z" fill="#111"/><path d="M160 70 L172 18 L128 46 Z" fill="#111"/>
+          <path d="M44 62 L36 30 L64 48 Z" fill="#ff2e88"/><path d="M156 62 L164 30 L136 48 Z" fill="#ff2e88"/>
+          <circle cx="100" cy="95" r="64" fill="#fff" stroke="#111" stroke-width="5"/>
+          <path d="M38 78 Q100 40 162 78 L162 66 Q100 26 38 66 Z" fill="#ffe14d" stroke="#111" stroke-width="4"/>
+          <path d="M160 72 L190 60 L182 84 Z" fill="#ffe14d" stroke="#111" stroke-width="4"/>
+          <ellipse cx="76" cy="104" rx="15" ry="20" fill="#111"/><ellipse cx="124" cy="104" rx="15" ry="20" fill="#111"/>
+          <circle cx="81" cy="96" r="6" fill="#fff"/><circle cx="129" cy="96" r="6" fill="#fff"/>
+          <circle cx="72" cy="112" r="3" fill="#fff"/><circle cx="120" cy="112" r="3" fill="#fff"/>
+          <ellipse cx="58" cy="128" rx="10" ry="6" fill="#ff2e88" opacity=".55"/><ellipse cx="142" cy="128" rx="10" ry="6" fill="#ff2e88" opacity=".55"/>
+          <path d="M90 130 Q100 140 110 130" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
     </div>
-    <div>
-      <div class="grid" id="grade" aria-label="Grade das 100 aulas por semana"></div>
-      <div class="legend" id="legenda"></div>
-      <div class="hint">Cada coluna é uma semana. Quadrado cheio é aula dada. Clique para abrir a aula.</div>
+    <div class="pnl nivel">
+      <div class="lv"><div class="num" id="lvNum">1</div><div><small>Seu nível</small><div class="rank" id="lvNome"></div></div></div>
+      <div><div class="xp"><i id="xpBar" style="width:0"></i></div><small id="xpTxt"></small></div>
+      <div class="kpis" id="kpis"></div>
+      <div><small style="margin-bottom:6px">Conquistas</small><div class="badges" id="badges"></div></div>
     </div>
   </div>
 </header>
 
-<div class="band">
-<main>
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="sec">Capítulos</h2>
+    <div class="caps" id="caps"></div>
+    <div class="pnl"><div class="grid" id="grade" aria-label="Mapa dos 100 episódios por semana"></div></div>
+    <p class="hint">Mapa da temporada: cada coluna é uma semana e cada quadrinho é um episódio. Cor forte é episódio concluído. Toque para abrir.</p>
+  </div>
+</section>
+
+<div class="band" style="padding-top:8px">
+<main class="wrap">
   <aside>
-    <input class="busca" id="busca" type="search" placeholder="Buscar aula, tema ou comando (ex.: while)" aria-label="Buscar aula">
-    <select id="filtro" aria-label="Filtrar por unidade"></select>
-    <div class="lista" id="lista"></div>
+    <input id="busca" type="search" placeholder="Buscar episódio ou comando (ex.: while)" aria-label="Buscar episódio">
+    <select id="filtro" aria-label="Filtrar por capítulo"></select>
+    <div class="pnl lista" id="lista"></div>
   </aside>
-  <article class="aula" id="aula"></article>
+  <article class="ep" id="aula"></article>
 </main>
 </div>
 
-<section class="band" style="background:var(--panel)" id="laboratorio">
-  <div class="lab">
-    <h2>Laboratório Python</h2>
-    <p class="sub">Rode Python direto no navegador para demonstrar em sala. Se o código usa <code>input()</code>, escreva as respostas no campo Entradas, uma por linha. Na primeira execução o Python leva alguns segundos para carregar.</p>
+<section class="band dojo" id="laboratorio">
+  <div class="wrap">
+    <h2 class="sec">Dojo Python</h2>
+    <p class="sub2">Treine aqui: escreva Python e clique em Executar, sem instalar nada. Se o código usa <code>input()</code>, coloque as respostas em Entradas, uma por linha. Na primeira vez o Python leva alguns segundos para acordar.</p>
     <div class="cols">
       <div>
         <label for="editor">Código</label>
         <textarea class="ed" id="editor" spellcheck="false"></textarea>
-        <div class="acoes">
-          <button class="btn pri" id="rodar">Executar</button>
+        <div class="acoes" style="margin-top:12px">
+          <button class="btn yel" id="rodar">▶ Executar</button>
           <button class="btn" id="limpar">Limpar saída</button>
           <button class="btn" id="copiarEd">Copiar código</button>
           <span class="status" id="status"></span>
         </div>
       </div>
       <div>
-        <label for="entradas">Entradas (uma por linha)</label>
-        <textarea id="entradas" spellcheck="false" style="min-height:90px;font-family:'Fira Code',monospace"></textarea>
+        <label for="entradas">Entradas</label>
+        <textarea id="entradas" spellcheck="false"></textarea>
         <label for="saida" style="margin-top:12px">Saída</label>
         <pre class="out" id="saida" aria-live="polite"></pre>
       </div>
@@ -159,12 +235,14 @@ summary{cursor:pointer;font-weight:600;color:var(--blue2);min-height:32px}
   </div>
 </section>
 
-<footer class="band rodape" id="rodape">
-  <p>Base: Escopo e Ementa da disciplina Lógica de Programação (100h, eixo Informação e Comunicação). O progresso, as datas e as anotações ficam salvos só neste navegador; use "Copiar registro" para guardar uma cópia. Para mudar o conteúdo das aulas de forma permanente, edite o bloco <code>DADOS DAS AULAS</code> no arquivo HTML.</p>
-  <div class="acoes">
-    <button class="btn" id="projetar">Modo projeção (letra grande)</button>
-    <button class="btn" id="copiarReg">Copiar registro das aulas</button>
-    <span class="status" id="statusReg"></span>
+<footer class="band rodape">
+  <div class="wrap">
+    <p>Base: Escopo e Ementa da disciplina Lógica de Programação (100h, eixo Informação e Comunicação). Progresso, XP, datas e anotações ficam salvos só neste navegador. Para mudar o conteúdo das aulas, edite o bloco <code>DADOS DAS AULAS</code> no arquivo HTML. Pyko é o mascote original desta página.</p>
+    <div class="acoes">
+      <button class="btn" id="projetar">Modo projeção (letra grande)</button>
+      <button class="btn" id="copiarReg">Copiar registro dos episódios</button>
+      <span class="status" id="statusReg"></span>
+    </div>
   </div>
 </footer>
 
@@ -1260,12 +1338,25 @@ const AULAS = [
 ];
 </script>
 <!-- ======================= FIM DOS DADOS DAS AULAS ======================= -->
-
 <script>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const UN = Object.fromEntries(UNIDADES.map(u => [u.id, u]));
+const CAPS = {1:"O despertar da lógica",2:"A trilha dos algoritmos",3:"O poder das variáveis",4:"A encruzilhada das decisões",5:"O ciclo sem fim",6:"A arte das funções",7:"A fortaleza dos vetores"};
+const FALAS = {
+  1:"Pensar em passos é o primeiro superpoder de quem programa.",
+  2:"Todo programa começa como um plano. Bora desenhar o caminho!",
+  3:"Variável é uma caixinha com nome. Guarde bem o que importa!",
+  4:"Verdadeiro ou falso? Cada escolha muda o rumo da história.",
+  5:"Repetir sem cansar: é aqui que o computador mostra a força dele.",
+  6:"Uma função é um golpe especial: você cria uma vez e usa sempre.",
+  7:"Muitos dados de uma vez? Vetores e matrizes organizam o exército."
+};
+const SFX = ["BOOM!","SUGOI!","YATTA!","KABOOM!","ZAP!","POW!"];
+const RANKS = [[1,"Novato do código"],[3,"Aprendiz de algoritmos"],[6,"Guerreiro das variáveis"],[9,"Mestre das condições"],[12,"Ninja dos laços"],[15,"Sábio das funções"],[18,"Lenda da lógica"]];
+const XP_NIVEL = 300;
+
 const aulas = AULAS.map(a => ({n:a[0], tipo:a[1], titulo:a[2], tema:a[3], un:a[4], obs:a[5] || "", sem:Math.ceil(a[0] / 5)}));
 const CHAVE = "logica-python-registro-v1";
 let reg = {};
@@ -1273,6 +1364,59 @@ try { reg = JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch (e) { reg = {
 const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify(reg)); } catch (e) {} };
 const R = n => reg[n] || (reg[n] = {});
 let atual = 1;
+
+function placar() {
+  const feitas = aulas.filter(a => reg[a.n]?.feita).length;
+  let missoes = 0;
+  for (const a of aulas) missoes += (reg[a.n]?.m || []).length;
+  const runs = Math.min(reg._r || 0, 50);
+  const xp = feitas * 50 + missoes * 10 + runs * 2;
+  const nivel = Math.floor(xp / XP_NIVEL) + 1;
+  const caps = UNIDADES.filter(u => aulas.filter(a => a.un === u.id).every(a => reg[a.n]?.feita)).map(u => u.id);
+  const conq = [
+    ["Primeiro episódio", feitas >= 1], ["Olá, mundo!", (reg._r || 0) >= 1], ["5 missões", missoes >= 5],
+    ["Maratona: 10 episódios", feitas >= 10], ["25 missões", missoes >= 25], ["Meia temporada", feitas >= 50],
+    ...UNIDADES.map(u => ["Capítulo " + u.id + " completo", caps.includes(u.id)]),
+    ["Lenda: 100 episódios", feitas >= 100]
+  ];
+  return {feitas, missoes, xp, nivel, conq};
+}
+const rankDe = nv => RANKS.filter(r => nv >= r[0]).pop()[1];
+
+function hud() {
+  const p = placar();
+  $("lvNum").textContent = p.nivel;
+  $("lvNome").textContent = rankDe(p.nivel);
+  const resto = p.xp % XP_NIVEL;
+  $("xpBar").style.width = (resto / XP_NIVEL * 100) + "%";
+  $("xpTxt").textContent = p.xp + " XP no total · faltam " + (XP_NIVEL - resto) + " XP para o nível " + (p.nivel + 1);
+  $("kpis").innerHTML = `<div><b>${p.feitas}</b>episódios</div><div><b>${p.missoes}</b>missões</div><div><b>${p.conq.filter(c => c[1]).length}</b>conquistas</div>`;
+  $("badges").innerHTML = p.conq.map(c => `<span class="badge${c[1] ? " on" : ""}">${c[1] ? "★ " : ""}${esc(c[0])}</span>`).join("");
+  return p;
+}
+
+function efeito(txt) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const d = document.createElement("div");
+  d.className = "sfx"; d.textContent = txt;
+  document.body.appendChild(d);
+  setTimeout(() => d.remove(), 1200);
+  const m = $("mascote"); m.classList.remove("pula"); void m.offsetWidth; m.classList.add("pula");
+}
+let tt = null;
+function aviso(txt) {
+  document.querySelectorAll(".toast").forEach(t => t.remove());
+  const d = document.createElement("div");
+  d.className = "toast"; d.setAttribute("role", "status"); d.textContent = txt;
+  document.body.appendChild(d);
+  clearTimeout(tt); tt = setTimeout(() => d.remove(), 2800);
+}
+function mudou(antes) {
+  const depois = hud();
+  if (depois.nivel > antes.nivel) { efeito("LEVEL UP!"); aviso("Subiu para o nível " + depois.nivel + ": " + rankDe(depois.nivel) + "!"); return; }
+  const novas = depois.conq.filter((c, i) => c[1] && !antes.conq[i][1]);
+  if (novas.length) aviso("Conquista desbloqueada: " + novas.map(c => c[0]).join(", "));
+}
 
 const KW_PY = "def|return|if|elif|else|for|while|in|not|and|or|True|False|None|import|from|class|break|continue|match|case|pass|lambda";
 const KW_PT = "programa|funcao|inicio|se|senao|enquanto|para|faca|escolha|caso|contrario|pare|retorne|const|inteiro|real|caracter|cadeia|logico|vazio|verdadeiro|falso|e|ou|nao";
@@ -1291,13 +1435,13 @@ function cor(code, ling) {
   return out + esc(code.slice(i));
 }
 
-function stats() {
-  const feitas = aulas.filter(a => reg[a.n]?.feita).length;
-  const prox = aulas.find(a => !reg[a.n]?.feita);
-  $("stats").innerHTML =
-    `<div><b>${feitas}/100</b>aulas dadas</div>` +
-    `<div><b>${Math.round(feitas)}%</b>da carga horária</div>` +
-    `<div><b>${prox ? "Aula " + prox.n : "Fim"}</b>${prox ? "próxima, semana " + prox.sem : "curso concluído"}</div>`;
+function capitulos() {
+  $("caps").innerHTML = UNIDADES.map(u => {
+    const eps = aulas.filter(a => a.un === u.id);
+    const f = eps.filter(a => reg[a.n]?.feita).length;
+    const sel = aulas.find(a => a.n === atual)?.un === u.id;
+    return `<button class="cap${sel ? " sel" : ""}" style="--c:${u.cor}" data-cap="${u.id}"><span class="vol">Cap. ${u.id}</span><span class="t">${esc(CAPS[u.id] || u.nome)}</span><span><span class="pg"><i style="width:${f / eps.length * 100}%"></i></span><span class="pc">${f}/${eps.length} episódios</span></span></button>`;
+  }).join("");
 }
 
 function grade() {
@@ -1305,7 +1449,7 @@ function grade() {
   for (let s = 1; s <= 20; s++) {
     h += `<div class="wk"><span>${s}</span>`;
     for (const a of aulas.filter(x => x.sem === s)) {
-      h += `<button class="cell${reg[a.n]?.feita ? " feita" : ""}${a.n === atual ? " atual" : ""}" style="--c:${UN[a.un].cor}" data-n="${a.n}" title="Aula ${a.n}: ${esc(a.titulo)}" aria-label="Aula ${a.n}: ${esc(a.titulo)}"></button>`;
+      h += `<button class="cell${reg[a.n]?.feita ? " feita" : ""}${a.n === atual ? " atual" : ""}" style="--c:${UN[a.un].cor}" data-n="${a.n}" title="Episódio ${a.n}: ${esc(a.titulo)}" aria-label="Episódio ${a.n}: ${esc(a.titulo)}"></button>`;
     }
     h += "</div>";
   }
@@ -1321,74 +1465,106 @@ function lista() {
     const t = TEMAS[a.tema] || {};
     return (a.n + " " + a.titulo + " " + a.tipo + " " + (t.texto || "") + " " + (t.python || "") + " " + (t.portugol || "")).toLowerCase().includes(q);
   });
-  if (!vis.length) { $("lista").innerHTML = `<div class="vazio">Nenhuma aula encontrada para essa busca.</div>`; return; }
+  if (!vis.length) { $("lista").innerHTML = `<div class="vazio">Nenhum episódio encontrado. Tente outra palavra.</div>`; return; }
   let h = "", sem = 0;
   for (const a of vis) {
     if (a.sem !== sem) { sem = a.sem; h += `<h3>Semana ${sem}</h3>`; }
-    h += `<button class="item${a.n === atual ? " sel" : ""}" style="--c:${UN[a.un].cor}" data-n="${a.n}"><span class="n">${a.n}</span><span>${esc(a.titulo)}</span><span class="ok${reg[a.n]?.feita ? " f" : ""}" aria-label="${reg[a.n]?.feita ? "dada" : "não dada"}"></span></button>`;
+    h += `<button class="item${a.n === atual ? " sel" : ""}" style="--c:${UN[a.un].cor}" data-n="${a.n}"><span class="n">${a.n}</span><span>${esc(a.titulo)}</span><span class="ok">${reg[a.n]?.feita ? "★" : ""}</span></button>`;
   }
   $("lista").innerHTML = h;
 }
 
 function blocoCodigo(code, ling, entradas) {
   const nome = ling === "py" ? "Python" : "Portugol";
-  const run = ling === "py" ? `<button class="run" data-acao="rodar">Executar no laboratório</button>` : "";
-  return `<div class="codigo" data-ling="${ling}"><div class="bar"><span>${nome}</span><div><button data-acao="copiar">Copiar</button>${run}</div></div><pre data-entradas="${esc(entradas || "")}">${cor(code, ling)}</pre></div>`;
+  const run = ling === "py" ? `<button class="run" data-acao="rodar">▶ Levar ao dojo</button>` : "";
+  return `<div class="codigo"><div class="bar"><span>${nome}</span><div><button data-acao="copiar">Copiar</button>${run}</div></div><pre data-entradas="${esc(entradas || "")}">${cor(code, ling)}</pre></div>`;
 }
 const pareceCodigo = s => /\n|print\(|escreva|leia\(/.test(s);
+const ehPortugol = s => /escreva|leia|inteiro|real |cadeia|funcao|senao|para \(|enquanto|escolha/.test(s);
 
 function abrir(n, rolar) {
   const a = aulas.find(x => x.n === n) || aulas[0];
   atual = a.n;
-  const t = TEMAS[a.tema] || {texto:"<p>Conteúdo ainda não cadastrado para esta aula.</p>"};
+  const t = TEMAS[a.tema] || {texto:"<p>Conteúdo ainda não cadastrado para este episódio.</p>"};
   const u = UN[a.un];
   const r = reg[a.n] || {};
+  const feitasM = r.m || [];
   const ant = aulas.find(x => x.n === a.n - 1), prox = aulas.find(x => x.n === a.n + 1);
-  let h = `<div class="cab" style="--c:${u.cor}"><span class="tag">Unidade ${u.id}: ${esc(u.nome)}</span><span>Semana ${a.sem}</span><span>${esc(a.tipo)} · 50 min</span></div>`;
-  h += `<h2>Aula ${a.n}: ${esc(a.titulo)}</h2>`;
-  if (a.obs) h += `<p class="ex" style="--c:${u.cor}"><b>Observação</b>${esc(a.obs)}</p>`;
-  h += `<div class="texto">${t.texto || ""}</div>`;
-  if (t.portugol) h += `<h4>Em Portugol</h4>` + blocoCodigo(t.portugol, "pt");
-  if (t.python) h += `<h4>Em Python</h4>` + blocoCodigo(t.python, "py", t.entradas);
+  $("fala").innerHTML = r.feita
+    ? `Episódio ${a.n} concluído! <b>Mandou bem.</b> Bora para o próximo?`
+    : `Episódio ${a.n}: <b>${esc(a.titulo)}</b>. ${FALAS[a.un] || ""}`;
+  let h = `<div class="pnl capa" style="--c:${u.cor}"><span class="epn" aria-hidden="true">${a.n}</span>
+    <div class="meta"><span>Cap. ${u.id}: ${esc(CAPS[u.id] || u.nome)}</span><span>Semana ${a.sem}</span><span>${esc(a.tipo)} · 50 min</span></div>
+    <h2>Episódio ${a.n}: ${esc(a.titulo)}</h2></div>`;
+  if (a.obs) h += `<div class="pnl texto"><b>Recado:</b> ${esc(a.obs)}</div>`;
+  h += `<div class="pnl texto">${t.texto || ""}</div>`;
+  if (t.portugol) h += `<div><h4>Em Portugol <em>passo 1</em></h4>${blocoCodigo(t.portugol, "pt")}</div>`;
+  if (t.python) h += `<div><h4>Em Python <em>${t.portugol ? "passo 2" : "na prática"}</em></h4>${blocoCodigo(t.python, "py", t.entradas)}</div>`;
   if (t.exercicios?.length) {
-    h += `<h4>Exercícios</h4>`;
+    h += `<h4 style="margin-top:6px">Missões <em>+10 XP cada</em></h4>`;
     t.exercicios.forEach((x, i) => {
-      const resp = pareceCodigo(x.r) ? blocoCodigo(x.r, /escreva|leia|inteiro|real |cadeia|funcao|senao|para \(|enquanto|escolha/.test(x.r) ? "pt" : "py") : `<p>${esc(x.r)}</p>`;
-      h += `<div class="ex" style="--c:${u.cor}"><b>${i + 1}.</b>${esc(x.e)}<details><summary>Mostrar resposta</summary>${resp}</details></div>`;
+      const resp = pareceCodigo(x.r) ? blocoCodigo(x.r, ehPortugol(x.r) ? "pt" : "py") : `<p>${esc(x.r)}</p>`;
+      const ok = feitasM.includes(i);
+      h += `<div class="pnl missao" style="--c:${u.cor}"><div class="top"><span class="tag">Missão ${i + 1}</span><button class="btn${ok ? " ok" : ""}" data-missao="${i}">${ok ? "★ Cumprida" : "Marcar como cumprida"}</button></div>
+        <p>${esc(x.e)}</p><details><summary>Ver resposta</summary>${resp}</details></div>`;
     });
   }
-  h += `<div class="reg">
-    <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="feita" ${r.feita ? "checked" : ""}> Aula dada</label>
+  h += `<div class="pnl reg">
     <label for="data">Data</label><input type="date" id="data" value="${esc(r.data || "")}">
-    <label for="nota" style="align-self:start;padding-top:8px">Anotações</label><textarea id="nota" placeholder="O que foi visto, dúvidas da turma, o que ficou para a próxima aula">${esc(r.nota || "")}</textarea>
+    <label for="nota" style="align-self:start;padding-top:10px">Anotações</label><textarea id="nota" placeholder="O que foi visto, dúvidas, o que ficou para depois">${esc(r.nota || "")}</textarea>
   </div>
-  <div class="acoes">${ant ? `<button class="btn" data-n="${ant.n}">← Aula ${ant.n}</button>` : ""}${prox ? `<button class="btn pri" data-n="${prox.n}">Aula ${prox.n} →</button>` : ""}</div>`;
+  <div class="fecha">
+    <button class="btn ${r.feita ? "ok" : "pri"}" id="concluir">${r.feita ? "★ Episódio concluído (desfazer)" : "Concluir episódio +50 XP"}</button>
+    <div class="acoes">${ant ? `<button class="btn" data-n="${ant.n}">← Ep. ${ant.n}</button>` : ""}${prox ? `<button class="btn yel" data-n="${prox.n}">Ep. ${prox.n} →</button>` : ""}</div>
+  </div>`;
   $("aula").innerHTML = h;
   if (location.hash !== "#aula-" + a.n) { try { history.replaceState(null, "", "#aula-" + a.n); } catch (e) {} }
-  grade(); lista();
+  capitulos(); grade(); lista();
   const sel = $("lista").querySelector(".item.sel");
-  if (sel) sel.scrollIntoView({block:"nearest"});
+  if (sel) { const L = $("lista"); L.scrollTop = sel.offsetTop - L.clientHeight / 2; }
   if (rolar) $("aula").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
 }
 
-async function copiar(txt, el) {
+async function copiar(txt, el, rotulo) {
   try { await navigator.clipboard.writeText(txt); el.textContent = "Copiado!"; }
   catch (e) { el.textContent = "Não foi possível copiar"; }
-  setTimeout(() => { el.textContent = el.dataset.rotulo || "Copiar"; }, 1600);
+  setTimeout(() => { el.textContent = rotulo || "Copiar"; }, 1600);
 }
+const hoje = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 
-$("filtro").innerHTML = `<option value="0">Todas as unidades</option>` + UNIDADES.map(u => `<option value="${u.id}">Unidade ${u.id}: ${esc(u.nome)}</option>`).join("");
-$("legenda").innerHTML = UNIDADES.map(u => `<span style="--c:${u.cor}"><i></i>${esc(u.nome)}</span>`).join("");
+$("filtro").innerHTML = `<option value="0">Todos os capítulos</option>` + UNIDADES.map(u => `<option value="${u.id}">Cap. ${u.id}: ${esc(CAPS[u.id] || u.nome)}</option>`).join("");
 $("busca").addEventListener("input", lista);
 $("filtro").addEventListener("change", lista);
+$("caps").addEventListener("click", e => {
+  const b = e.target.closest("[data-cap]"); if (!b) return;
+  const id = +b.dataset.cap;
+  $("filtro").value = id;
+  const alvo = aulas.find(a => a.un === id && !reg[a.n]?.feita) || aulas.find(a => a.un === id);
+  abrir(alvo.n, true);
+});
 $("grade").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) abrir(+b.dataset.n, true); });
 $("lista").addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) abrir(+b.dataset.n, innerWidth < 900); });
 $("aula").addEventListener("click", e => {
   const nav = e.target.closest("button[data-n]");
   if (nav) { abrir(+nav.dataset.n, true); return; }
+  if (e.target.closest("#concluir")) {
+    const antes = placar(), r = R(atual);
+    r.feita = !r.feita;
+    if (r.feita && !r.data) r.data = hoje();
+    salvar(); abrir(atual);
+    if (r.feita) efeito(SFX[Math.floor(Math.random() * SFX.length)]);
+    mudou(antes); return;
+  }
+  const mb = e.target.closest("button[data-missao]");
+  if (mb) {
+    const antes = placar(), r = R(atual), i = +mb.dataset.missao;
+    r.m = r.m || [];
+    if (r.m.includes(i)) r.m = r.m.filter(x => x !== i); else { r.m.push(i); aviso("Missão cumprida! +10 XP"); }
+    salvar(); abrir(atual); mudou(antes); return;
+  }
   const b = e.target.closest("button[data-acao]");
   if (!b) return;
-  const box = b.closest(".codigo"), pre = box.querySelector("pre");
+  const pre = b.closest(".codigo").querySelector("pre");
   if (b.dataset.acao === "copiar") copiar(pre.textContent, b);
   if (b.dataset.acao === "rodar") {
     $("editor").value = pre.textContent;
@@ -1397,23 +1573,20 @@ $("aula").addEventListener("click", e => {
     executar();
   }
 });
-$("aula").addEventListener("change", e => {
-  const r = R(atual);
-  if (e.target.id === "feita") { r.feita = e.target.checked; if (r.feita && !r.data) { const d = new Date(); r.data = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); $("data").value = r.data; } salvar(); stats(); grade(); lista(); }
-  if (e.target.id === "data") { r.data = e.target.value; salvar(); }
-});
+$("aula").addEventListener("change", e => { if (e.target.id === "data") { R(atual).data = e.target.value; salvar(); } });
 $("aula").addEventListener("input", e => { if (e.target.id === "nota") { R(atual).nota = e.target.value; salvar(); } });
 addEventListener("hashchange", () => { const m = location.hash.match(/^#aula-(\d+)$/); if (m && +m[1] !== atual) abrir(+m[1]); });
 
-$("projetar").addEventListener("click", e => { const on = document.body.classList.toggle("projetar"); e.target.classList.toggle("on", on); });
+$("projetar").addEventListener("click", e => { const on = document.body.classList.toggle("projetar"); e.target.classList.toggle("yel", on); });
 $("copiarReg").addEventListener("click", e => {
-  const linhas = aulas.filter(a => reg[a.n] && (reg[a.n].feita || reg[a.n].data || reg[a.n].nota))
-    .map(a => `Aula ${a.n} (${reg[a.n].feita ? "dada" : "pendente"}${reg[a.n].data ? ", " + reg[a.n].data.split("-").reverse().join("/") : ""}): ${a.titulo}${reg[a.n].nota ? "\n  " + reg[a.n].nota.replace(/\n/g, "\n  ") : ""}`);
-  e.target.dataset.rotulo = "Copiar registro das aulas";
-  copiar(linhas.length ? linhas.join("\n") : "Nenhuma aula registrada ainda.", e.target);
+  const p = placar();
+  const linhas = aulas.filter(a => reg[a.n] && (reg[a.n].feita || reg[a.n].data || reg[a.n].nota || (reg[a.n].m || []).length))
+    .map(a => `Episódio ${a.n} (${reg[a.n].feita ? "concluído" : "pendente"}${reg[a.n].data ? ", " + reg[a.n].data.split("-").reverse().join("/") : ""}${(reg[a.n].m || []).length ? ", " + reg[a.n].m.length + " missões" : ""}): ${a.titulo}${reg[a.n].nota ? "\n  " + reg[a.n].nota.replace(/\n/g, "\n  ") : ""}`);
+  const txt = `Nível ${p.nivel} (${rankDe(p.nivel)}), ${p.xp} XP\n` + (linhas.length ? linhas.join("\n") : "Nenhum episódio registrado ainda.");
+  copiar(txt, e.target, "Copiar registro dos episódios");
 });
 
-// Laboratório Python (Pyodide carregado só quando necessário)
+// Dojo Python (Pyodide carregado só quando necessário)
 const ed = $("editor");
 ed.value = TEMAS.espy.python; $("entradas").value = TEMAS.espy.entradas;
 ed.addEventListener("keydown", e => {
@@ -1423,7 +1596,7 @@ let py = null, carregando = null;
 function carregarPy() {
   if (py) return Promise.resolve(py);
   if (carregando) return carregando;
-  $("status").textContent = "Carregando o Python…";
+  $("status").textContent = "Acordando o Python…";
   carregando = new Promise((ok, falha) => {
     const s = document.createElement("script");
     s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
@@ -1441,7 +1614,7 @@ async function executar() {
   try {
     const p = await carregarPy();
     $("status").textContent = "Executando…";
-    let texto = "";
+    let texto = "", erro = false;
     p.setStdout({batched: s => { texto += s + "\n"; }});
     p.setStderr({batched: s => { texto += s + "\n"; }});
     p.globals.set("_ENTRADAS", p.toPy($("entradas").value.split("\n")));
@@ -1456,13 +1629,15 @@ def _input(msg=""):
 builtins.input = _input`);
     try { await p.runPythonAsync(ed.value); }
     catch (err) {
+      erro = true;
       const linhas = String(err.message).trim().split("\n");
       const ln = linhas.filter(l => /File "<exec>", line \d+/.test(l)).pop();
       texto += "\n" + (ln ? "Erro na " + ln.match(/line \d+/)[0].replace("line", "linha") + ": " : "Erro: ") + linhas[linhas.length - 1];
       out.classList.add("err");
     }
     out.textContent = texto || "(o programa não mostrou nada)";
-    $("status").textContent = "Pronto.";
+    $("status").textContent = erro ? "Deu erro. Leia a mensagem e tente de novo!" : "Pronto!";
+    if (!erro) { const antes = placar(); reg._r = (reg._r || 0) + 1; salvar(); mudou(antes); }
   } catch (err) {
     out.textContent = err.message; out.classList.add("err"); $("status").textContent = "";
   }
@@ -1470,11 +1645,11 @@ builtins.input = _input`);
 }
 $("rodar").addEventListener("click", executar);
 $("limpar").addEventListener("click", () => { $("saida").textContent = ""; $("saida").classList.remove("err"); });
-$("copiarEd").addEventListener("click", e => { e.target.dataset.rotulo = "Copiar código"; copiar(ed.value, e.target); });
+$("copiarEd").addEventListener("click", e => copiar(ed.value, e.target, "Copiar código"));
 
 const m = location.hash.match(/^#aula-(\d+)$/);
 const inicial = m ? +m[1] : (aulas.find(a => !reg[a.n]?.feita) || aulas[0]).n;
-stats();
+hud();
 abrir(inicial);
 }
 </script>
